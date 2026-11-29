@@ -3,7 +3,6 @@
   "day_utc": "2026-11-29",
   "rotation_started_utc": "2026-11-29T01:25:41.104897+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -2603,11 +2602,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "published_utc": "2026-11-29T05:41:12.399656+00:00",
+      "day_utc": "2026-11-29",
+      "run_id": "46230147024",
+      "rotation": 19,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "THE"
     }
   ],
   "rotations": 18,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-29T01:26:09.653213+00:00",
+  "updated_utc": "2026-11-29T05:41:12.399676+00:00",
   "previous_day": {
     "day_utc": "2026-11-28",
     "published": 6,
