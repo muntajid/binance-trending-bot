@@ -3,7 +3,6 @@
   "day_utc": "2026-11-29",
   "rotation_started_utc": "2026-11-29T01:25:41.104897+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
@@ -2642,11 +2641,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-11-29T18:21:30.846095+00:00",
+      "day_utc": "2026-11-29",
+      "run_id": "46294657222",
+      "rotation": 19,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "OP"
     }
   ],
   "rotations": 18,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-29T14:10:54.977440+00:00",
+  "updated_utc": "2026-11-29T18:21:30.846112+00:00",
   "previous_day": {
     "day_utc": "2026-11-28",
     "published": 6,
