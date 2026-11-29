@@ -2,9 +2,7 @@
   "version": 1,
   "day_utc": "2026-11-29",
   "rotation_started_utc": "2026-11-29T01:25:41.104897+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
     {
@@ -2655,11 +2653,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": "OP"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "started_utc": "2026-11-29T22:45:48.919489+00:00",
+      "run_id": "46319534479",
+      "rotation": 19,
+      "published_utc": null,
+      "resolved_utc": "2026-11-29T22:46:14.979959+00:00",
+      "day_utc": "2026-11-29",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. ROBO: No rule-based direction consensus for ROBO: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | MMT: No rule-based direction consensus for MMT: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown | blocked: 0 active, 0 in cooldown"
     }
   ],
   "rotations": 18,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-29T18:21:30.846112+00:00",
+  "updated_utc": "2026-11-29T22:46:14.979984+00:00",
   "previous_day": {
     "day_utc": "2026-11-28",
     "published": 6,
