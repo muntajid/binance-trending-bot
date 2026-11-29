@@ -1,685 +1,246 @@
 {
-  "direction": "LONG",
-  "entry_price": 0.0427,
-  "tp1": 0.045861,
-  "tp2": 0.049021,
-  "sl": 0.041473,
-  "confidence": 1,
-  "hook_line": "PARTI rides a 1‑hour RSI over‑bought surge while price sits",
-  "angle_family": "data_finding",
-  "scenarios": {
-    "bull_if": "Price breaks above the 0.0436 resistance with volume staying above average.",
-    "bear_if": "Price falls back below the 0.0415 stop level."
-  },
-  "rapid_reason": "1‑hour RSI at 82.35 signals strong momentum supporting a long bias.",
-  "why_now": "The 1‑hour price sits 5.7% above VWAP, confirming immediate bullish pressure.",
-  "invalidation": "Stop is triggered if price closes below 0.0415, invalidating the setup.",
-  "smc_logic": "Higher‑high on 4‑hour with bullish continuation, EMA20/50/200 all below price, and tight Bollinger position indicate a structured up move.",
-  "smc_logic_short": "4H uptrend, price above EMA20, bullish HH‑HL pattern.",
-  "technical_analysis": "Sideways 1H structure with bullish 4H uptrend, RSI over‑bought, MACD positive, and price above VWAP.",
-  "indicators_summary": "1H EMA20‑50‑200 at 0.0376‑0.0364‑0.0366, RSI 82.35, MACD 0.0016/0.0007, Bollinger position 1.07, Stoch RSI ~97/99, VWAP 0.0380, ATR 0.0021 (4.93%).",
-  "validation_score": 0,
-  "analysis_summary": "Measured indicators align for a long entry near 0.0427 with resistance at 0.0436 and stop near 0.0415.",
-  "risk_factors": [
-    "Bid‑heavy order book may cap upside",
-    "Bearish 1‑day BTC trend could pressure altcoins"
-  ],
-  "fundamental_note": "No verified token events or news were found in the supplied data.",
-  "coin": "PARTI",
-  "trending_bonus": "BTC",
-  "entry": "CMP",
-  "leverage": "3x-5x",
-  "direction_validation": {
-    "direction": "LONG",
-    "votes": {
-      "1h_trend": 0,
-      "4h_trend": 1,
-      "rsi": 1,
-      "vwap_side": 1
-    }
-  },
-  "risk": "Medium Risk",
-  "change": 22.0,
-  "groq_model": "openai/gpt-oss-120b",
-  "volume_analysis": {
-    "buying_volume": 94059905.30000001,
-    "selling_volume": 91031443.8,
-    "volume_spike": false,
-    "breakout_volume_confirmed": false,
-    "volume_divergence": "bearish",
-    "average_volume": 7509027.1049999995,
-    "latest_volume": 2282346.9,
-    "quote_volume_24h": 5941519.4917,
-    "buy_sell_volume_source": "Binance taker-buy base-volume field",
-    "estimated": false
-  },
-  "futures_data": {
-    "open_interest": null,
-    "funding_rate": null,
-    "long_short_ratio": null,
-    "liquidation_estimate": {
-      "long_liquidations_24h_usdt": 293199.77418057894,
-      "short_liquidations_24h_usdt": 293199.77418057894,
-      "estimated": true,
-      "source": "OI/24h volume x ATR-volatility proxy",
-      "atr_percent": 4.934760789561729
+  "headline": "Bitcoin stalls below key EMAs amid extreme fear and steady dominance",
+  "hook_line": "BTC at $59,141 vs 57.7% dominance and Fear index 11 shows divergence",
+  "what_flips_bullish": "BTC price closing above the 1H EMA20 (≈59,462) with RSI breaking 50.",
+  "what_flips_bearish": "BTC breaking below the 59025 support level on increased volume.",
+  "btc_price": 59141.54,
+  "btc_change": -1.644,
+  "eth_price": 1639.94,
+  "eth_change": -1.709,
+  "market_phase": "Consolidation",
+  "btc_thesis": "On 1H BTC sits below EMA20/50/200, RSI mid‑40s and mixed LH/HL structure, while 4H shows a bullish HH‑HL continuation but price remains under the 4H EMA20, indicating pressure near the 59025 support zone.",
+  "altcoin_summary": "Altcoins are outperforming BTC with an 11.05% average 24h gain; top gainers PARTI (+20.2%) and LISTA (+16.6%) drive rotation as BTC dominance holds at 57.68% and fear spikes to extreme levels.",
+  "btc_support": 59025.21599999999,
+  "btc_resistance": 59583.030000000006,
+  "strategy_outlook": "Buy spot on a retest of ~59025 with stop‑loss just below 58900; consider shorting futures if price pierces 59583 resistance on weak volume.",
+  "btc_indicators_1h": {
+    "close": 59141.54,
+    "ema_20": 59462.98018015835,
+    "ema_50": 59822.72981805614,
+    "ema_200": 60021.77282831212,
+    "rsi": 46.69092500889161,
+    "macd": {
+      "macd": -205.5716653428899,
+      "signal": -227.54215916200357,
+      "histogram": 21.97049381911367
     },
-    "futures_vs_spot_volume": null,
-    "liquidation_levels": {
-      "long_liquidation_zone": {
-        "lower": 0.03848571428571428,
-        "upper": 0.040592857142857146,
-        "mid": 0.039539285714285714
-      },
-      "short_liquidation_zone": {
-        "lower": 0.04480714285714286,
-        "upper": 0.04691428571428572,
-        "mid": 0.04586071428571429
-      },
-      "magnet_price": 0.0436,
-      "clusters": [
-        {
-          "side": "long_liquidations",
-          "price": 0.0375,
-          "estimated_notional_usdt": 0.0,
-          "estimated": true
-        },
-        {
-          "side": "short_liquidations",
-          "price": 0.0436,
-          "estimated_notional_usdt": 0.0,
-          "estimated": true
-        }
-      ],
-      "estimated": true,
-      "atr": 0.002107142857142858
-    }
-  },
-  "liquidity_analysis": {
-    "imbalance": "bid_heavy",
-    "imbalance_ratio": 1.600893401142429,
-    "bid_depth_usdt": 57267.56073,
-    "ask_depth_usdt": 35772.2511,
-    "top_bids": [
-      {
-        "price": 0.0426,
-        "quantity": 86880.6,
-        "notional_usdt": 3701.1135600000002
-      },
-      {
-        "price": 0.0425,
-        "quantity": 237708.9,
-        "notional_usdt": 10102.62825
-      },
-      {
-        "price": 0.0424,
-        "quantity": 149008.5,
-        "notional_usdt": 6317.9604
-      },
-      {
-        "price": 0.0423,
-        "quantity": 143966.9,
-        "notional_usdt": 6089.799869999999
-      },
-      {
-        "price": 0.0422,
-        "quantity": 69616.5,
-        "notional_usdt": 2937.8163
-      }
-    ],
-    "top_asks": [
-      {
-        "price": 0.0427,
-        "quantity": 4502.0,
-        "notional_usdt": 192.2354
-      },
-      {
-        "price": 0.0428,
-        "quantity": 52546.1,
-        "notional_usdt": 2248.9730799999998
-      },
-      {
-        "price": 0.0429,
-        "quantity": 102041.5,
-        "notional_usdt": 4377.58035
-      },
-      {
-        "price": 0.043,
-        "quantity": 110357.6,
-        "notional_usdt": 4745.3768
-      },
-      {
-        "price": 0.0431,
-        "quantity": 28910.6,
-        "notional_usdt": 1246.04686
-      }
-    ],
-    "available": true
-  },
-  "liquidation_heatmap": {
-    "long_liquidation_zone": {
-      "lower": 0.03848571428571428,
-      "upper": 0.040592857142857146,
-      "mid": 0.039539285714285714
-    },
-    "short_liquidation_zone": {
-      "lower": 0.04480714285714286,
-      "upper": 0.04691428571428572,
-      "mid": 0.04586071428571429
-    },
-    "magnet_price": 0.0436,
-    "clusters": [
-      {
-        "side": "long_liquidations",
-        "price": 0.0375,
-        "estimated_notional_usdt": 0.0,
-        "estimated": true
-      },
-      {
-        "side": "short_liquidations",
-        "price": 0.0436,
-        "estimated_notional_usdt": 0.0,
-        "estimated": true
-      }
-    ],
-    "estimated": true,
-    "atr": 0.002107142857142858
-  },
-  "mtf_analysis": {
-    "5m": "uptrend",
-    "15m": "uptrend",
-    "1h": "sideways",
-    "4h": "uptrend",
-    "1d": "downtrend",
-    "1w": "downtrend"
-  },
-  "market_context": {
-    "btc_price": 59288.01,
-    "btc_change_24h": -0.923,
-    "eth_price": 1644.56,
-    "eth_change_24h": -1.319,
-    "bitcoin_trend": "bearish alignment on 1H and 4H",
-    "bitcoin_trend_detail": {
-      "1h": {
-        "trend": "bearish",
-        "close": 59288.01,
-        "ema_20": 59551.158209517474,
-        "ema_50": 59912.326488082625,
-        "market_structure": "mixed structure (LH/HL)"
-      },
-      "4h": {
-        "trend": "bearish",
-        "close": 59288.01,
-        "ema_20": 60031.648865382704,
-        "ema_50": 60826.27486937572,
-        "market_structure": "HH-HL bullish continuation"
-      }
-    },
-    "btc_dominance": {
-      "btc_dominance_percent": 57.72733858100681,
-      "total_mcap_proxy": 2061408183089.856,
-      "source": "CoinGecko global market data",
-      "estimated": false
-    },
-    "total_mcap_proxy": 2061408183089.856,
-    "eth_btc_ratio": 0.027738492150436486,
-    "altcoin_btc_correlation": {
-      "average_alt_change_pct": 11.729000000000003,
-      "btc_change_pct": -0.923,
-      "relative_performance_pct": 12.652000000000003,
-      "breadth": "altcoins outperforming BTC",
-      "estimated": true,
-      "method": "cross-sectional 24h return comparison; not a statistical correlation"
-    },
-    "fear_greed": {
-      "value": 10,
-      "classification": "Extreme Fear",
-      "estimated": false,
-      "source": "alternative.me Fear & Greed Index"
-    },
-    "social_sentiment": "estimated mixed tone from BTC/ETH 24h price action; social feeds not queried",
-    "macro_factors": {
-      "fed_rate_context": "No live Fed-rate feed. Interpret policy risk conditionally alongside BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched.",
-      "cpi_context": "No live CPI/release feed; do not assert an inflation catalyst (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched).",
-      "dxy_proxy": "DXY was not fetched; use BTC/ETH relative momentum only as a risk-appetite proxy (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched).",
-      "treasury_context": "Treasury yields were not fetched; avoid asserting a yield catalyst (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched)."
-    },
-    "on_chain_proxy": {
-      "exchange_flow_bias": "negative-price/turnover distribution-risk proxy; not actual wallet flows",
-      "whale_activity": "large-order-book proxy is bid_heavy (bid depth $384,376, ask depth $10,999); not verified whale flow",
-      "active_addresses_proxy": "not available on-chain; Binance BTC 24h quote turnover $555,451,373 and OI notional $0 are activity proxies",
-      "estimated": true
-    },
-    "fundamental_notes": "For PARTI, token unlocks, vesting, listings, and delistings are not verified by this data feed; Groq must explicitly flag event risk as unverified rather than claim a confirmed event."
-  },
-  "sentiment_onchain": {
-    "social_sentiment": "estimated mixed tone from BTC/ETH 24h price action; social feeds not queried",
-    "on_chain_proxy": {
-      "exchange_flow_bias": "negative-price/turnover distribution-risk proxy; not actual wallet flows",
-      "whale_activity": "large-order-book proxy is bid_heavy (bid depth $384,376, ask depth $10,999); not verified whale flow",
-      "active_addresses_proxy": "not available on-chain; Binance BTC 24h quote turnover $555,451,373 and OI notional $0 are activity proxies",
-      "estimated": true
-    }
-  },
-  "volatility_assessment": {
-    "atr_1h": 0.002107142857142858,
-    "atr_percent": 4.934760789561729,
     "bollinger_bands": {
-      "upper": 0.04198413754643797,
-      "middle": 0.036535,
-      "lower": 0.03108586245356203,
-      "bandwidth": 29.829684118998056,
-      "position": 1.0656858491331334
+      "upper": 59777.806136431354,
+      "middle": 59398.029,
+      "lower": 59018.25186356865,
+      "bandwidth": 1.278753328435703,
+      "position": 0.16231642798438456
     },
+    "stoch_rsi": {
+      "k": 87.1020369741823,
+      "d": 92.45011258229908
+    },
+    "vwap": 59984.11741366842,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 59025.21599999999,
+      "resistance": 59583.030000000006,
+      "levels": [
+        59025.21599999999,
+        59583.030000000006,
+        60266.01,
+        61881.03,
+        62248.91
+      ]
+    },
+    "trendlines": {
+      "trend": "sideways",
+      "higher_highs": false,
+      "higher_lows": true,
+      "lower_highs": true,
+      "lower_lows": false,
+      "structure": "LH/HL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "mixed structure (LH/HL)",
+    "atr": 247.48857142857065
+  },
+  "btc_indicators_4h": {
+    "close": 59141.54,
+    "ema_20": 59954.17313150495,
+    "ema_50": 60740.58787232917,
+    "ema_200": 65489.041413487925,
+    "rsi": 32.80398472579925,
+    "macd": {
+      "macd": -321.3530995134788,
+      "signal": -194.38530562931746,
+      "histogram": -126.96779388416135
+    },
+    "bollinger_bands": {
+      "upper": 61780.686927760005,
+      "middle": 60276.977,
+      "lower": 58773.26707223999,
+      "bandwidth": 4.9893342453454705,
+      "position": 0.12245477700230528
+    },
+    "stoch_rsi": {
+      "k": 0.0,
+      "d": 4.144296007525913
+    },
+    "vwap": 62534.618115231664,
+    "candlestick_patterns": [
+      "bearish_engulfing"
+    ],
+    "support_resistance": {
+      "support": 58831.81333333333,
+      "resistance": 59915.0,
+      "levels": [
+        55130.0,
+        57300.38,
+        58831.81333333333,
+        59915.0,
+        60386.0,
+        60996.0,
+        61646.185,
+        62104.42,
+        64603.12
+      ]
+    },
+    "trendlines": {
+      "trend": "uptrend",
+      "higher_highs": true,
+      "higher_lows": true,
+      "lower_highs": false,
+      "lower_lows": false,
+      "structure": "HH/HL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "HH-HL bullish continuation",
+    "atr": 832.8400000000007
+  },
+  "eth_indicators_1h": {
+    "close": 1639.95,
+    "ema_20": 1650.4750159834382,
+    "ema_50": 1664.7722965800263,
+    "ema_200": 1679.2184706084333,
+    "rsi": 40.863646032759156,
+    "macd": {
+      "macd": -7.460722379983963,
+      "signal": -8.385404338332089,
+      "histogram": 0.9246819583481258
+    },
+    "bollinger_bands": {
+      "upper": 1657.81689135137,
+      "middle": 1648.3494999999998,
+      "lower": 1638.8821086486296,
+      "bandwidth": 1.1487116477871018,
+      "position": 0.05639839485540576
+    },
+    "stoch_rsi": {
+      "k": 75.01028408253426,
+      "d": 90.92550154558704
+    },
+    "vwap": 1676.80488986336,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 1637.8519999999999,
+      "resistance": 1653.9225000000001,
+      "levels": [
+        1637.8519999999999,
+        1653.9225000000001,
+        1674.27,
+        1726.38,
+        1744.0,
+        1755.22
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 8.80714285714292
+  },
+  "eth_indicators_4h": {
+    "close": 1639.95,
+    "ema_20": 1670.7168149825118,
+    "ema_50": 1698.6469717283285,
+    "ema_200": 1835.4487410351142,
+    "rsi": 30.81170951843724,
+    "macd": {
+      "macd": -14.042838527268941,
+      "signal": -9.617898406238414,
+      "histogram": -4.424940121030527
+    },
+    "bollinger_bands": {
+      "upper": 1737.4090488108845,
+      "middle": 1680.9795,
+      "lower": 1624.5499511891153,
+      "bandwidth": 6.713888992802664,
+      "position": 0.136453765229417
+    },
+    "stoch_rsi": {
+      "k": 0.0,
+      "d": 1.926028661377859
+    },
+    "vwap": 1750.4021326712266,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 1634.3249999999998,
+      "resistance": 1648.35,
+      "levels": [
+        1538.0,
+        1608.86,
+        1634.3249999999998,
+        1648.35,
+        1668.47,
+        1696.5,
+        1714.13,
+        1731.26,
+        1753.8000000000002,
+        1845.07
+      ]
+    },
+    "trendlines": {
+      "trend": "uptrend",
+      "higher_highs": true,
+      "higher_lows": true,
+      "lower_highs": false,
+      "lower_lows": false,
+      "structure": "HH/HL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "HH-HL bullish continuation",
+    "atr": 27.907857142857146
+  },
+  "btc_dominance": {
+    "btc_dominance_percent": 57.68007395499496,
+    "total_mcap_proxy": 2059800630419.363,
+    "source": "CoinGecko global market data",
     "estimated": false
   },
-  "risk_management": {
-    "entry": 0.0427,
-    "tp1": 0.045861,
-    "tp2": 0.049021,
-    "stop_loss": 0.041473,
-    "risk_reward_tp1": 2.576202118989405,
-    "risk_reward_tp2": 5.151589242053794,
-    "guidance": "Position size must be based on a predefined account-risk limit."
+  "fear_greed": {
+    "value": 11,
+    "classification": "Extreme Fear",
+    "estimated": false,
+    "source": "alternative.me Fear & Greed Index"
   },
-  "macro_factors": {
-    "fed_rate_context": "No live Fed-rate feed. Interpret policy risk conditionally alongside BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched.",
-    "cpi_context": "No live CPI/release feed; do not assert an inflation catalyst (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched).",
-    "dxy_proxy": "DXY was not fetched; use BTC/ETH relative momentum only as a risk-appetite proxy (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched).",
-    "treasury_context": "Treasury yields were not fetched; avoid asserting a yield catalyst (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched)."
-  },
-  "fundamental_risk": "For PARTI, token unlocks, vesting, listings, and delistings are not verified by this data feed; Groq must explicitly flag event risk as unverified rather than claim a confirmed event.",
-  "institutional_analysis": {
-    "analysis_points": [
-      {
-        "number": 1,
-        "name": "Multi-timeframe trend",
-        "observation": "5m uptrend; 15m uptrend; 1h sideways; 4h uptrend; 1d downtrend; 1w downtrend."
-      },
-      {
-        "number": 2,
-        "name": "EMA regime",
-        "observation": "1H close 0.0427; EMA20 0.0376; EMA50 0.0364; EMA200 0.0366."
-      },
-      {
-        "number": 3,
-        "name": "RSI momentum",
-        "observation": "1H RSI(14) 82.35."
-      },
-      {
-        "number": 4,
-        "name": "MACD momentum",
-        "observation": "MACD 0.0016; signal 0.0007; histogram 0.0009."
-      },
-      {
-        "number": 5,
-        "name": "Bollinger volatility/position",
-        "observation": "Position 1.07; bandwidth 29.83%; bands 0.0311–0.0420."
-      },
-      {
-        "number": 6,
-        "name": "Stochastic RSI",
-        "observation": "%K 97.21; %D 99.07."
-      },
-      {
-        "number": 7,
-        "name": "VWAP location",
-        "observation": "VWAP 0.0380 versus verified entry 0.0427."
-      },
-      {
-        "number": 8,
-        "name": "Candlestick trigger",
-        "observation": "no listed reversal pattern detected."
-      },
-      {
-        "number": 9,
-        "name": "Market structure",
-        "observation": "mixed structure (HH/LL); 4H HH-HL bullish continuation."
-      },
-      {
-        "number": 10,
-        "name": "Breakout/BOS confirmation",
-        "observation": "none; confirmed=False; level=unavailable."
-      },
-      {
-        "number": 11,
-        "name": "Support and resistance",
-        "observation": "Support 0.0420; resistance 0.0436."
-      },
-      {
-        "number": 12,
-        "name": "ATR risk regime",
-        "observation": "1H ATR(14) 0.0021 (4.93% of entry)."
-      },
-      {
-        "number": 13,
-        "name": "Volume participation",
-        "observation": "buy 94059905.30 / sell 91031443.80; spike=False; breakout confirmation=False; divergence=bearish."
-      },
-      {
-        "number": 14,
-        "name": "Order-book liquidity",
-        "observation": "bid_heavy; bid/ask notional ratio 1.601."
-      },
-      {
-        "number": 15,
-        "name": "Derivatives positioning/liquidation",
-        "observation": "funding bias unavailable; L/S unavailable; OI notional $unavailable; liquidation zones estimated=True."
-      }
-    ],
-    "indicators_1h": {
-      "close": 0.0427,
-      "ema_20": 0.037561290625847836,
-      "ema_50": 0.03644256472325169,
-      "ema_200": 0.03662828951783867,
-      "rsi": 82.35294117647055,
-      "macd": {
-        "macd": 0.001564263728603986,
-        "signal": 0.0006876501916048221,
-        "histogram": 0.0008766135369991638
-      },
-      "bollinger_bands": {
-        "upper": 0.04198413754643797,
-        "middle": 0.036535,
-        "lower": 0.03108586245356203,
-        "bandwidth": 29.829684118998056,
-        "position": 1.0656858491331334
-      },
-      "stoch_rsi": {
-        "k": 97.20837487537388,
-        "d": 99.06945829179129
-      },
-      "vwap": 0.03798226039600105,
-      "candlestick_patterns": [],
-      "support_resistance": {
-        "support": 0.042,
-        "resistance": 0.0436,
-        "levels": [
-          0.0337,
-          0.0341,
-          0.0346,
-          0.03485,
-          0.0353,
-          0.035800000000000005,
-          0.0363,
-          0.0366,
-          0.042
-        ]
-      },
-      "trendlines": {
-        "trend": "sideways",
-        "higher_highs": true,
-        "higher_lows": false,
-        "lower_highs": false,
-        "lower_lows": true,
-        "structure": "HH/LL"
-      },
-      "breakout_breakdown": {
-        "type": "none",
-        "level": null,
-        "confirmed": false
-      },
-      "market_structure": "mixed structure (HH/LL)",
-      "atr": 0.002107142857142858
-    },
-    "indicators_4h": {
-      "close": 0.0427,
-      "ema_20": 0.03692809834891543,
-      "ema_50": 0.03655183619810689,
-      "ema_200": 0.036224921344028445,
-      "rsi": 78.04878048780495,
-      "macd": {
-        "macd": 0.0005960117259511538,
-        "signal": -0.0001084316164476154,
-        "histogram": 0.0007044433423987692
-      },
-      "bollinger_bands": {
-        "upper": 0.0401685202580698,
-        "middle": 0.036274999999999995,
-        "lower": 0.03238147974193019,
-        "bandwidth": 21.46668646764883,
-        "position": 1.3250888109139016
-      },
-      "stoch_rsi": {
-        "k": 100.0,
-        "d": 100.0
-      },
-      "vwap": 0.036610701271347544,
-      "candlestick_patterns": [],
-      "support_resistance": {
-        "support": 0.0407,
-        "resistance": 0.0436,
-        "levels": [
-          0.0337,
-          0.0345,
-          0.03516666666666667,
-          0.0355,
-          0.0366,
-          0.0368,
-          0.0375,
-          0.0393,
-          0.04,
-          0.0407
-        ]
-      },
-      "trendlines": {
-        "trend": "uptrend",
-        "higher_highs": false,
-        "higher_lows": false,
-        "lower_highs": false,
-        "lower_lows": true,
-        "structure": "higher closes"
-      },
-      "breakout_breakdown": {
-        "type": "none",
-        "level": null,
-        "confirmed": false
-      },
-      "market_structure": "HH-HL bullish continuation",
-      "atr": 0.0018785714285714289
-    },
-    "timeframe_trends": {
-      "5m": "uptrend",
-      "15m": "uptrend",
-      "1h": "sideways",
-      "4h": "uptrend",
-      "1d": "downtrend",
-      "1w": "downtrend"
-    },
-    "klines_available": {
-      "5m": 100,
-      "15m": 100,
-      "1h": 100,
-      "4h": 100,
-      "1d": 100,
-      "1w": 88
-    },
-    "ticker": {
-      "price": 0.0427,
-      "change_24h": 22.0,
-      "quote_volume_24h": 5941519.4917,
-      "verified": true
-    },
-    "volume_analysis": {
-      "buying_volume": 94059905.30000001,
-      "selling_volume": 91031443.8,
-      "volume_spike": false,
-      "breakout_volume_confirmed": false,
-      "volume_divergence": "bearish",
-      "average_volume": 7509027.1049999995,
-      "latest_volume": 2282346.9,
-      "quote_volume_24h": 5941519.4917,
-      "buy_sell_volume_source": "Binance taker-buy base-volume field",
-      "estimated": false
-    },
-    "orderbook": {
-      "imbalance": "bid_heavy",
-      "imbalance_ratio": 1.600893401142429,
-      "bid_depth_usdt": 57267.56073,
-      "ask_depth_usdt": 35772.2511,
-      "top_bids": [
-        {
-          "price": 0.0426,
-          "quantity": 86880.6,
-          "notional_usdt": 3701.1135600000002
-        },
-        {
-          "price": 0.0425,
-          "quantity": 237708.9,
-          "notional_usdt": 10102.62825
-        },
-        {
-          "price": 0.0424,
-          "quantity": 149008.5,
-          "notional_usdt": 6317.9604
-        },
-        {
-          "price": 0.0423,
-          "quantity": 143966.9,
-          "notional_usdt": 6089.799869999999
-        },
-        {
-          "price": 0.0422,
-          "quantity": 69616.5,
-          "notional_usdt": 2937.8163
-        }
-      ],
-      "top_asks": [
-        {
-          "price": 0.0427,
-          "quantity": 4502.0,
-          "notional_usdt": 192.2354
-        },
-        {
-          "price": 0.0428,
-          "quantity": 52546.1,
-          "notional_usdt": 2248.9730799999998
-        },
-        {
-          "price": 0.0429,
-          "quantity": 102041.5,
-          "notional_usdt": 4377.58035
-        },
-        {
-          "price": 0.043,
-          "quantity": 110357.6,
-          "notional_usdt": 4745.3768
-        },
-        {
-          "price": 0.0431,
-          "quantity": 28910.6,
-          "notional_usdt": 1246.04686
-        }
-      ],
-      "available": true
-    },
-    "futures": {
-      "open_interest": null,
-      "funding_rate": null,
-      "long_short_ratio": null,
-      "liquidation_estimate": {
-        "long_liquidations_24h_usdt": 293199.77418057894,
-        "short_liquidations_24h_usdt": 293199.77418057894,
-        "estimated": true,
-        "source": "OI/24h volume x ATR-volatility proxy",
-        "atr_percent": 4.934760789561729
-      },
-      "futures_vs_spot_volume": null,
-      "liquidation_levels": {
-        "long_liquidation_zone": {
-          "lower": 0.03848571428571428,
-          "upper": 0.040592857142857146,
-          "mid": 0.039539285714285714
-        },
-        "short_liquidation_zone": {
-          "lower": 0.04480714285714286,
-          "upper": 0.04691428571428572,
-          "mid": 0.04586071428571429
-        },
-        "magnet_price": 0.0436,
-        "clusters": [
-          {
-            "side": "long_liquidations",
-            "price": 0.0375,
-            "estimated_notional_usdt": 0.0,
-            "estimated": true
-          },
-          {
-            "side": "short_liquidations",
-            "price": 0.0436,
-            "estimated_notional_usdt": 0.0,
-            "estimated": true
-          }
-        ],
-        "estimated": true,
-        "atr": 0.002107142857142858
-      }
-    },
-    "market_context": {
-      "btc_price": 59288.01,
-      "btc_change_24h": -0.923,
-      "eth_price": 1644.56,
-      "eth_change_24h": -1.319,
-      "bitcoin_trend": "bearish alignment on 1H and 4H",
-      "bitcoin_trend_detail": {
-        "1h": {
-          "trend": "bearish",
-          "close": 59288.01,
-          "ema_20": 59551.158209517474,
-          "ema_50": 59912.326488082625,
-          "market_structure": "mixed structure (LH/HL)"
-        },
-        "4h": {
-          "trend": "bearish",
-          "close": 59288.01,
-          "ema_20": 60031.648865382704,
-          "ema_50": 60826.27486937572,
-          "market_structure": "HH-HL bullish continuation"
-        }
-      },
-      "btc_dominance": {
-        "btc_dominance_percent": 57.72733858100681,
-        "total_mcap_proxy": 2061408183089.856,
-        "source": "CoinGecko global market data",
-        "estimated": false
-      },
-      "total_mcap_proxy": 2061408183089.856,
-      "eth_btc_ratio": 0.027738492150436486,
-      "altcoin_btc_correlation": {
-        "average_alt_change_pct": 11.729000000000003,
-        "btc_change_pct": -0.923,
-        "relative_performance_pct": 12.652000000000003,
-        "breadth": "altcoins outperforming BTC",
-        "estimated": true,
-        "method": "cross-sectional 24h return comparison; not a statistical correlation"
-      },
-      "fear_greed": {
-        "value": 10,
-        "classification": "Extreme Fear",
-        "estimated": false,
-        "source": "alternative.me Fear & Greed Index"
-      },
-      "social_sentiment": "estimated mixed tone from BTC/ETH 24h price action; social feeds not queried",
-      "macro_factors": {
-        "fed_rate_context": "No live Fed-rate feed. Interpret policy risk conditionally alongside BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched.",
-        "cpi_context": "No live CPI/release feed; do not assert an inflation catalyst (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched).",
-        "dxy_proxy": "DXY was not fetched; use BTC/ETH relative momentum only as a risk-appetite proxy (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched).",
-        "treasury_context": "Treasury yields were not fetched; avoid asserting a yield catalyst (BTC $59,288.01 (-0.92%) and ETH $1,644.56 (-1.32%) over 24h; macro releases and rates were not fetched)."
-      },
-      "on_chain_proxy": {
-        "exchange_flow_bias": "negative-price/turnover distribution-risk proxy; not actual wallet flows",
-        "whale_activity": "large-order-book proxy is bid_heavy (bid depth $384,376, ask depth $10,999); not verified whale flow",
-        "active_addresses_proxy": "not available on-chain; Binance BTC 24h quote turnover $555,451,373 and OI notional $0 are activity proxies",
-        "estimated": true
-      },
-      "fundamental_notes": "For PARTI, token unlocks, vesting, listings, and delistings are not verified by this data feed; Groq must explicitly flag event risk as unverified rather than claim a confirmed event."
-    },
-    "btc_dominance": {
-      "btc_dominance_percent": 57.72733858100681,
-      "total_mcap_proxy": 2061408183089.856,
-      "source": "CoinGecko global market data",
-      "estimated": false
-    }
-  },
-  "slot_mode": "explained_setup"
+  "groq_model": "openai/gpt-oss-120b",
+  "type": "market_overview"
 }
