@@ -170,11 +170,15 @@ ANGLE_FAMILIES = (
 )
 
 DEFAULT_TOPIC_WEIGHTS = {
-    "momentum": 0.35,
-    "volatility": 0.20,
-    "liquidity": 0.15,
-    "participation": 0.15,
-    "novelty": 0.15,
+    "momentum": 0.28,
+    "volatility": 0.14,
+    "liquidity": 0.12,
+    "participation": 0.11,
+    "novelty": 0.10,
+    # The single most useful component: can a setup gate accept this coin at
+    # all? Weighted highest so the scorer stops promoting the violent movers
+    # the volatility/momentum gates then reject.
+    "tradability": 0.25,
 }
 
 _NOVELTY_WINDOW_DAYS = 7.0
@@ -192,6 +196,8 @@ def score_trending_candidates(
     *,
     now: datetime.datetime | None = None,
     weights: dict[str, float] | None = None,
+    max_entry_change_percent: float = 0.0,
+    weights_are_explicit: bool = False,
 ) -> list[dict[str, Any]]:
     """Rank candidates by composite topic score instead of raw 24h gain.
 
@@ -270,6 +276,16 @@ def score_trending_candidates(
             days_since = max(0.0, (now - last_seen).total_seconds() / 86400.0)
             novelty = min(1.0, days_since / _NOVELTY_WINDOW_DAYS)
 
+        # ``tradability`` is what the setup gates can actually accept: a move
+        # small enough not to be a chase. Without it the scorer promotes the
+        # biggest, most violent movers - exactly the coins the volatility and
+        # momentum gates then reject, so a run burns every attempt and
+        # publishes nothing.
+        if max_entry_change_percent > 0:
+            tradability = 1.0 if change <= max_entry_change_percent else 0.0
+        else:
+            tradability = 1.0
+
         parts = {
             "momentum": _component(change, 50.0),
             "volatility": _component(range_pct, 40.0),
@@ -277,6 +293,7 @@ def score_trending_candidates(
             # Neutral 0.5 when the ticker did not supply a trade count.
             "participation": _component(trade_count, 2_000_000.0) if trade_count > 0 else 0.5,
             "novelty": novelty,
+            "tradability": tradability,
         }
         total = sum(parts[name] * merged_weights.get(name, 0.0) for name in parts)
         scored.append(
