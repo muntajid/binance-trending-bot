@@ -2742,11 +2742,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 101,
+      "type": "rapid_alert",
+      "name": "rapid_alert (manual extra)",
+      "forced": true,
+      "started_utc": "2026-11-30T16:17:45.166514+00:00",
+      "run_id": "46460147683",
+      "rotation": 20,
+      "published_utc": null,
+      "resolved_utc": "2026-11-30T16:19:40.702219+00:00",
+      "day_utc": "2026-11-30",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. EUL: EUL cannot form a fast-target setup: 1H ATR 14.72% of price > 4.00% (too volatile for a fast first target) | VANA: No rule-based direction consensus for VANA: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | RE: No rule-based direction consensus for RE: {'1h_trend': 1, '4h_trend': 0, 'rsi': 0, 'vwap_side': -1} | BEAMX: No rule-based direction consensus for BEAMX: {'1h_trend': -1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | ZEC: No rule-based direction consensus for ZEC: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': 1} | ANTB: No rule-based direction consensus for ANTB: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': 1} | DRAMB: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: setup failed the high-win-rate level gates after deterministic derivation: TP2 RR 1.09 < 1.10 | openai/gpt-oss-20b: setup failed the high-win-rate level gates after deterministic derivation: TP2 RR 1.09 < 1.10 | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown | blocked: 0 active, 1 in cooldown"
     }
   ],
   "rotations": 19,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-30T15:26:00.389322+00:00",
+  "updated_utc": "2026-11-30T16:19:40.702243+00:00",
   "previous_day": {
     "day_utc": "2026-11-29",
     "published": 5,
