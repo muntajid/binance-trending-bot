@@ -30,10 +30,16 @@ fixed publish appointments: the continuous queue, minimum gap and jitter decide 
 A `plan_signature` detects the change from the old plan and starts a fresh rotation while retaining
 the historical ledger. Midnight never resets an unfinished queue.
 
-**The user's monitoring exceptions are preserved:** position cards are unchanged; every existing
-TP1/TP2-hit posting path and its text remain unchanged; SL hits close silently. There are **no new
-TP-post limits**. TP-hit posts, explicit manual runs and the weekly aggregate scorecard are additional
-to the six scheduled opportunities, so total account posts can exceed six.
+**The user's monitoring exceptions are preserved:** position cards are unchanged, TP-hit posts still
+publish their card, and SL hits close silently. There are **no new TP-post limits**. TP-hit posts and
+explicit manual runs are additional to the six scheduled opportunities, so total account posts can
+exceed six. There is no scheduled recap post any more.
+
+**Exit rule: TP1 is the win.** A setup is banked and closed at TP1 (`status: TP1_HIT`). Holding
+through a ~0.4-ATR first target to reach a ~2.5-ATR second one gave back the whole move on the stop
+in the large majority of cases: that is exactly the 26% TP2 / 72% SL split the old ledger shows.
+TP2 and SL are still stored (`tp2_reference`, `sl_reference`) for audit, and TP2 still closes a trade
+as `TP2_HIT` if price gaps straight through it before the next 10-minute check.
 
 ### Cadence and posting-time variation
 
@@ -59,12 +65,74 @@ Explicit manual type/slot requests and `reset` bypass automatic cadence. `rapid_
 manual extra even though it is absent from the six-slot plan. The full 24-hour per-coin cooldown
 is retained; legacy configurations can explicitly set a shorter cooldown fallback.
 
-### Weekly outcomes recap
+### Weekly outcomes recap (removed)
 
-`signal.yml` also schedules a text-only **seven-day scorecard every Sunday at 18:17 UTC**. It uses
-`build_scorecard_post` and the existing closed/active trade ledgers, counts stopped setups as well
-as TP2 results, and runs as a non-consuming extra. It is an aggregate recap, **not an SL-hit post**;
-it does not touch monitor behavior or position-card rendering. `slot: scorecard` still works manually.
+`signal.yml` no longer schedules a Sunday recap, and `slot: scorecard` is no longer accepted: an
+unknown slot value fails the run instead of publishing a recap nobody asked for. Trade outcomes are
+still written to `data/closed_trades.json` by the monitor, so the record is complete; it is simply
+not posted. `bot.poster.scorecard_stats` / `format_scorecard_post` remain importable for offline
+reporting, but nothing in production calls them.
+
+## The high-win-rate setup model (why the gates look like this)
+
+The old gates required **TP1 RR >= 1.0** and **TP2 RR >= 2.0** with **TP1 >= 0.6 ATR** away. That is
+a perfectly normal swing-trade shape, and it lost: over 447 closed trades the bot hit TP2 26% of the
+time and its stop 72% of the time. The gates were rewarding a far target without asking whether the
+stop could survive the noise in between.
+
+Re-fitting the gates on the same ledger (the 188 trades that recorded a 1H ATR) found one dominant
+variable: **how far TP1 sat from entry, measured in ATR**.
+
+| TP1 distance | trades | TP1-or-better |
+| --- | --- | --- |
+| under 0.5 ATR | 58 | **74.1%** |
+| 0.5-1.0 ATR | 64 | 48.4% |
+| 1.0-1.5 ATR | 39 | 38.5% |
+| 1.5-2.5 ATR | 23 | 39.1% |
+
+A second variable mattered almost as much: **not entering after the coin already ran**. Setups taken
+with up to +15% on the day won **60.0%** (n=110); above +20% won **43.4%** (n=53). Combining
+TP1 <= 0.5 ATR with momentum <= 15% produced **80.0% TP1-or-better** (n=40) versus 52.7% for the
+whole ledger. Requiring TP1 <= 0.6 ATR *and* <= 1.2% away reached 82.9% (n=41).
+
+Stop width was the decisive lever. Within the TP1-under-0.5-ATR / momentum-under-15% population
+(n=40, 80.0%), requiring progressively wider stops gave:
+
+| Stop floor | trades | TP1 win |
+| --- | --- | --- |
+| any | 40 | 80.0% |
+| >= 0.5 ATR | 27 | 85.2% |
+| >= 0.65 ATR | 16 | 87.5% |
+| >= 0.75 ATR | 15 | 86.7% |
+| >= 1.25 ATR | 3 | 100% |
+
+Pushing the floor higher raises the win rate but shrinks the sample to nothing and destroys the
+payoff: at a 0.5-ATR target, a 0.75-ATR stop is RR 0.67, and at 1.25 ATR it is RR 0.40, which needs
+a >70% win rate just to break even. **0.65 ATR is the point where the win rate is still high (87.5%)
+and the payoff still works (RR 0.67).** The derivation ships 0.715 ATR (the floor times 1.1) to leave
+margin above the gate.
+
+So the shipped model is:
+
+| Gate | Config key | Value | Why |
+| --- | --- | --- | --- |
+| Entry momentum | `max_entry_change_percent` | `15` | No chasing a coin that already ran |
+| TP1 floor | `min_tp1_atr_fraction` | `0.3` | A target closer than that pays for nothing |
+| TP1 ceiling | `max_tp1_atr_fraction` | `0.5` | The strongest single predictor in the ledger |
+| TP1 percent cap | `max_tp1_percent` | `1.2` | Keeps the first target a scalp, not a swing |
+| Stop floor | `min_stop_atr_fraction` | `0.65` | Outside ordinary 1H noise |
+| TP2 payoff | `min_rr_tp2` | `1.1` | The winners must fund the losers |
+| TP1 RR floor | `min_rr_tp1` | `0.3` | Consistency check with the ATR window |
+| Trend strength | `min_adx` | `20` | ADX < 20 is chop; ADX >= 25 with the opposite DI pair vetoes the side |
+| Open positions | `max_active_trades` | `6` | Caps correlated altcoin exposure |
+
+The ATR window and the percent cap can be unsatisfiable together on a sub-cent token (one ATR is
+several percent there). In that case the percent cap is disabled and the ATR window governs:
+`percent_cap_min_atr_fraction` is the threshold for that switch.
+
+These numbers are **in-sample** on 447 trades and the effective sample is 40-58 trades per bucket, so
+treat 80% as a target with real uncertainty rather than a promise. The gates are deliberately few and
+mechanically checkable for that reason.
 
 ## Content and setup quality
 
@@ -77,10 +145,13 @@ it does not touch monitor behavior or position-card rendering. `slot: scorecard`
 - Direction is rule-checked using 1H/4H trends, RSI (>=55 bullish, <=45 bearish), and price versus
   VWAP (>0.1% away). At least three inputs must agree and the 4H trend must not oppose the side.
   Missing/neutral readings do not vote. A model direction that disagrees is rejected.
-- Rounded levels must be positive and correctly ordered, with **TP1 RR >=1.0**, **TP2 RR >=2.0**,
-  and **TP1 distance >=0.6 of measured 1H ATR**. Invalid/weak model levels get one deterministic
-  ATR/support-resistance derivation; derived levels must pass the same gates. Missing ATR or failed
-  derivation skips the coin, never stretches the targets just to fill a slot.
+- Rounded levels must be positive and correctly ordered, and must pass the high-win-rate window
+  described below. Invalid/weak model levels get one deterministic ATR/support-resistance
+  derivation; derived levels must pass the same gates. Missing ATR or a failed derivation skips the
+  coin, never stretches or clamps the targets just to fill a slot.
+- The language model's `confidence` field is **no longer trusted as a filter**. On this repo's own
+  ledger it was anti-predictive: the 0-19 bucket won 52.7% of the time while the 80+ bucket won
+  45.9%. Every gate below is computed from measured candles and the verified entry price.
 - Topic scoring still combines momentum, volatility, liquidity, participation and novelty. Rejected
   candidates are excluded from subsequent attempts. Tokenized stocks and gold-linked markets in
   `trending.exclude_coins` are filtered in `get_trending_coins`, including calls used for context.
@@ -124,7 +195,6 @@ The existing chart/card pipeline now logs a topic-to-visual plan for signal, ove
 | --- | --- |
 | `slot: auto` (default) | Next pending slot of the continuous rotation |
 | `slot: market_overview` / `rapid_alert` / `explained_setup` / `meme_community` | Publish that type now (takes its pending slot if it still has one; otherwise a forced extra run that leaves the queue untouched) |
-| `slot: scorecard` | **Extra:** seven-day outcomes ledger including losses; text-only, outside the queue; also scheduled weekly |
 | `slot: educational_explainer` | **Manual extra:** data-driven teaching post (one market concept explained through today's verified numbers) + BTC chart |
 | `reset` | Deliberately start a new rotation from `bot/config.json`; may repeat content. Never enabled automatically at midnight. |
 | `preview` | Generate the post and chart, publish nothing, and roll the slot + its side effects back |
@@ -178,8 +248,7 @@ never race on the same file or the same push.
   through the duplicate-guard loop before a slot is at risk.
 - **TP-only monitor publishing.** The monitor posts verified TP1/TP2 hits only. Stop-loss hits are
   still closed and saved to `data/closed_trades.json`, but are silent on Binance Square; near-stop
-  "under pressure" updates are disabled. The weekly aggregate scorecard separately summarizes wins
-  and losses; individual SL-hit posts remain disabled. Position cards/TP1/TP2 posting are unchanged.
+  "under pressure" updates are disabled. Position cards/TP1/TP2 posting are unchanged.
 - **Quiet-market skip.** No momentum fallbacks are enabled. When no eligible candidate passes the
   strict momentum/direction/RR/ATR gates, nothing is published and the skipped opportunity is logged.
 
@@ -201,7 +270,7 @@ never race on the same file or the same push.
 | Workflow | Schedule | Does |
 | --- | --- | --- |
 | `pacer.yml` — Square Pacer | long-running, self-renewing; `23 * * * *` revive cron | Dispatches only after the 230-minute gap + per-opportunity jitter; retries outages |
-| `signal.yml` — Signal Poster | pacer + `0 * * * *` backup; Sunday `17 18 * * 0` recap | Six-slot rotation with quality skips, plus weekly text-only scorecard |
+| `signal.yml` — Signal Poster | pacer + `0 * * * *` backup | Six-slot rotation with quality skips (no recap post) |
 | `monitor.yml` — Live Monitor | `*/10 * * * *` | Candle-aware TP/SL detection, proof cards, state expiry |
 | `tests.yml` — Tests | push / PR | Offline unit suites + config validation + compile check |
 | `test-card.yml`, `binance-data-test.yml`, `price-consistency-test.yml` | manual | Card rendering check, live-data sanity checks |

@@ -52,7 +52,7 @@ class MonitorPostingTests(unittest.TestCase):
         self.assertEqual(archived[0]["closed_price"], 95.0)
         self.assertEqual(active_snapshots[-1], [])
 
-    def test_tp1_hit_still_posts_a_target_update(self):
+    def test_tp1_hit_posts_and_banks_the_win(self):
         event = monitor.TradeEvent("TP1", 110.0, self.now)
         publish = mock.Mock()
 
@@ -73,8 +73,47 @@ class MonitorPostingTests(unittest.TestCase):
             monitor.check_trades_and_maybe_post(publish)
 
         publish.assert_called_once_with("TEST TP1 hit", ["tp-card.png"])
-        self.assertEqual(archived, [])
-        self.assertTrue(active_snapshots[-1][0]["tp1_hit"])
+        # TP1 is the exit: the setup is banked and closed as a win...
+        self.assertEqual(archived[0]["status"], "TP1_HIT")
+        self.assertTrue(archived[0]["tp1_hit"])
+        self.assertEqual(archived[0]["closed_price"], 110.0)
+        # ...and the unused TP2/SL stay in the record for audit.
+        self.assertEqual(archived[0]["tp2_reference"], 120.0)
+        self.assertEqual(archived[0]["sl_reference"], 95.0)
+        self.assertEqual(active_snapshots[-1], [])
+
+    def test_tp1_before_a_later_stop_is_still_a_win(self):
+        # The monitor runs every 10 minutes; a fast target can be reached and
+        # then given back before the next check. That is a banked win, and the
+        # delayed card is still published.
+        tp1_event = monitor.TradeEvent("TP1", 110.0, self.now)
+        stop_event = monitor.TradeEvent("SL", 95.0, self.now)
+        publish = mock.Mock()
+
+        def publish_target(publish_func, trade, hit):
+            publish_func(f"{trade['coin']} {hit.kind} hit", ["tp-card.png"])
+            return "tp-card.png"
+
+        archived = []
+        active_snapshots = []
+        with (
+            mock.patch.object(monitor, "load_active", return_value=[dict(self.trade)]),
+            mock.patch.object(monitor, "save_active", side_effect=active_snapshots.append),
+            mock.patch.object(monitor, "save_closed", side_effect=lambda trade: archived.append(dict(trade))),
+            mock.patch.object(monitor, "get_current_price", return_value=94.0),
+            mock.patch.object(
+                monitor,
+                "_scan_trade_history",
+                return_value=monitor.ScanResult(terminal_event=stop_event, new_tp1_event=tp1_event),
+            ),
+            mock.patch.object(monitor, "_publish_target_hit", side_effect=publish_target),
+        ):
+            monitor.check_trades_and_maybe_post(publish)
+
+        publish.assert_called_once_with("TEST TP1 hit", ["tp-card.png"])
+        self.assertEqual(archived[0]["status"], "TP1_HIT")
+        self.assertEqual(archived[0]["closed_price"], 110.0)
+        self.assertEqual(active_snapshots[-1], [])
 
     def test_tp2_hit_still_posts_and_closes_the_trade(self):
         event = monitor.TradeEvent("TP2", 120.0, self.now)

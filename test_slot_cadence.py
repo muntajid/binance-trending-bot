@@ -117,24 +117,27 @@ class EngineRunTestCase(unittest.TestCase, TempStateMixin):
         self.assertIn("Unknown slot request", str(ctx.exception))
         guard.assert_not_called()
 
-    def test_manual_scorecard_slot_runs_text_only_and_stays_off_queue(self) -> None:
-        stats = {"days": 7, "closed": 2, "tp2": 1, "tp1_partial": 0, "stopped": 1,
-                 "expired": 0, "superseded": 0, "open": 1, "avg_tp2_pct": 8.0, "avg_stop_pct": 3.0}
-        builder = mock.Mock(return_value=("📒 scorecard text", {"type": "scorecard", "stats": stats}, ""))
-        with mock.patch.dict(os.environ, {"SLOT": "scorecard"}), mock.patch.object(
+    def test_scorecard_slot_request_is_now_rejected(self) -> None:
+        # The weekly review post was removed on request. A stale dispatch
+        # asking for it must fail loudly instead of publishing a recap.
+        with mock.patch.dict(os.environ, {"SLOT": "scorecard"}):
+            with self.assertRaises(SystemExit) as raised:
+                main_signal.run()
+        self.assertIn("scorecard", str(raised.exception))
+        self.assertFalse(hasattr(main_signal, "build_scorecard_post"))
+
+    def test_manual_explainer_slot_runs_text_or_chart_and_stays_off_queue(self) -> None:
+        builder = mock.Mock(return_value=("📚 explainer text", {"type": "educational_explainer"}, ""))
+        with mock.patch.dict(os.environ, {"SLOT": "educational_explainer"}), mock.patch.object(
             main_signal, "_with_duplicate_guard", builder
         ):
             main_signal.run()
 
         state = self.state()
-        self.assertEqual(state["in_flight"]["type"], "scorecard")
-        self.assertEqual(state["in_flight"]["slot"], 90)
+        self.assertEqual(state["in_flight"]["type"], "educational_explainer")
+        self.assertEqual(state["in_flight"]["slot"], 91)
         self.assertTrue(state["in_flight"]["forced"], "manual types never consume the rotation")
         self.assertEqual(state["pending"][0], 0, "the auto queue is untouched")
-        self.assertEqual(
-            self.data_dir.joinpath("latest_post.txt").read_text(encoding="utf-8"),
-            "📒 scorecard text",
-        )
 
 
 class DuplicateGuardTestCase(unittest.TestCase):

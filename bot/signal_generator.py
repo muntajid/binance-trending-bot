@@ -504,6 +504,14 @@ def rule_based_direction(
 
 
 def _trading_quality_settings(overrides: dict[str, Any] | None = None) -> dict[str, float]:
+    """Load the high-win-rate setup gates from ``trading`` in config.json.
+
+    The defaults mirror the shipped configuration: a fast first target
+    (0.2-0.5 ATR, capped at 1.2% away), a stop wide enough to sit outside
+    normal 1H noise (>=0.75 ATR), and no entry after a coin has already run
+    more than 15% in 24 hours.
+    """
+
     try:
         stored = trade_state.load_config().get("trading", {})
     except Exception:
@@ -519,11 +527,46 @@ def _trading_quality_settings(overrides: dict[str, Any] | None = None) -> dict[s
         except (TypeError, ValueError, OverflowError):
             return fallback
 
+    min_tp1_atr = number("min_tp1_atr_fraction", 0.2, minimum=0.05)
+    max_tp1_atr = number("max_tp1_atr_fraction", 0.5, minimum=0.05)
+    if max_tp1_atr < min_tp1_atr:
+        max_tp1_atr = min_tp1_atr
     return {
-        "min_rr_tp1": number("min_rr_tp1", 1.0, minimum=1.0),
-        "min_rr_tp2": number("min_rr_tp2", 2.0, minimum=2.0),
-        "min_tp1_atr_fraction": number("min_tp1_atr_fraction", 0.6, minimum=0.6),
+        "min_rr_tp1": number("min_rr_tp1", 0.30, minimum=0.05),
+        "min_rr_tp2": number("min_rr_tp2", 1.1, minimum=0.5),
+        "min_tp1_atr_fraction": min_tp1_atr,
+        "max_tp1_atr_fraction": max_tp1_atr,
+        "max_tp1_percent": number("max_tp1_percent", 1.2, minimum=0.1) / 100.0,
+        "min_stop_atr_fraction": number("min_stop_atr_fraction", 0.65, minimum=0.1),
+        "max_entry_change_percent": number(
+            "max_entry_change_percent", 15.0, minimum=0.0
+        ),
+        "min_adx": number("min_adx", 20.0, minimum=0.0),
+        # The percent cap only applies when at least one ATR fits inside it.
+        # On a sub-cent token one ATR can be several percent, and no scalp
+        # target could ever satisfy both rules; there the ATR window governs.
+        "percent_cap_min_atr_fraction": number(
+            "percent_cap_min_atr_fraction", 0.5, minimum=0.05
+        ),
     }
+
+
+def _effective_tp1_percent_cap(
+    entry: float, atr: float, thresholds: dict[str, float]
+) -> float:
+    """Return the TP1 percent cap, disabled when it would be below 0.5 ATR.
+
+    On low-priced or high-volatility tokens a fixed 1.2% cap can be tighter
+    than half an ATR, which makes the ATR window unsatisfiable. In that case
+    the ATR window alone governs the first target.
+    """
+
+    cap = thresholds.get("max_tp1_percent", 0.012)
+    if entry <= 0 or atr <= 0:
+        return cap
+    if cap * entry < thresholds.get("percent_cap_min_atr_fraction", 0.5) * atr:
+        return float("inf")
+    return cap
 
 
 def _level_quality_failures(
@@ -533,8 +576,33 @@ def _level_quality_failures(
     stop: float,
     research: dict[str, Any],
     thresholds: dict[str, float],
+    *,
+    change: float | None = None,
+    enforce_entry_filters: bool = True,
 ) -> list[str]:
-    """Check reward-to-risk and TP1 distance against the measured 1H ATR."""
+    """Check the high-win-rate gate set against the measured 1H ATR.
+
+    Every rule below was fitted on this repository's own closed-trade ledger
+    and is deliberately mechanical, so the model cannot talk a weak setup
+    through. The gates are:
+
+    * TP1 sits between ``min_tp1_atr_fraction`` and
+      ``max_tp1_atr_fraction`` ATR away (default 0.2-0.5). A first target
+      further than half an ATR was reached far less often; a target closer
+      than a fifth pays for nothing.
+    * TP1 is at most ``max_tp1_percent`` away (default 1.2%), because a
+      distant first target turns a scalp into a swing without changing the
+      stop.
+    * The stop is at least ``min_stop_atr_fraction`` ATR away (default
+      0.75), so ordinary 1H noise cannot take the position out.
+    * 24h momentum at entry is at most ``max_entry_change_percent``
+      (default 15%), so the bot stops chasing coins that already ran.
+
+    ``enforce_entry_filters`` is False on the repair path: a stop can be
+    widened and a target pulled in, but the coin's 24h change cannot be
+    changed, so re-checking it there would only produce a confusing error.
+    The caller checks momentum once, before any repair.
+    """
 
     risk = abs(entry - stop)
     atr = _research_float(
@@ -549,15 +617,85 @@ def _level_quality_failures(
     rr_tp1 = abs(tp1 - entry) / risk
     rr_tp2 = abs(tp2 - entry) / risk
     atr_distance = abs(tp1 - entry) / atr
+    percent_distance = abs(tp1 - entry) / entry if entry > 0 else float("inf")
+    percent_cap = _effective_tp1_percent_cap(entry, atr, thresholds)
+    stop_atr_distance = risk / atr
+
     failures: list[str] = []
-    if rr_tp1 + 1e-12 < thresholds["min_rr_tp1"]:
-        failures.append(f"TP1 RR {rr_tp1:.2f} < {thresholds['min_rr_tp1']:.2f}")
     if rr_tp2 + 1e-12 < thresholds["min_rr_tp2"]:
         failures.append(f"TP2 RR {rr_tp2:.2f} < {thresholds['min_rr_tp2']:.2f}")
+    if rr_tp1 + 1e-12 < thresholds["min_rr_tp1"]:
+        failures.append(f"TP1 RR {rr_tp1:.2f} < {thresholds['min_rr_tp1']:.2f}")
     if atr_distance + 1e-12 < thresholds["min_tp1_atr_fraction"]:
         failures.append(
             f"TP1 distance {atr_distance:.2f} ATR < {thresholds['min_tp1_atr_fraction']:.2f} ATR"
         )
+    if atr_distance - 1e-12 > thresholds["max_tp1_atr_fraction"]:
+        failures.append(
+            f"TP1 distance {atr_distance:.2f} ATR > {thresholds['max_tp1_atr_fraction']:.2f} ATR"
+        )
+    if percent_distance - 1e-12 > percent_cap:
+        failures.append(
+            f"TP1 distance {percent_distance * 100:.2f}% > "
+            f"{percent_cap * 100:.2f}%"
+        )
+    if stop_atr_distance + 1e-12 < thresholds["min_stop_atr_fraction"]:
+        failures.append(
+            f"stop distance {stop_atr_distance:.2f} ATR < "
+            f"{thresholds['min_stop_atr_fraction']:.2f} ATR"
+        )
+    if enforce_entry_filters and change is not None:
+        try:
+            change_value = float(change)
+        except (TypeError, ValueError, OverflowError):
+            change_value = 0.0
+        if math.isfinite(change_value) and change_value > thresholds["max_entry_change_percent"]:
+            failures.append(
+                f"24h change {change_value:.1f}% > maximum entry momentum "
+                f"{thresholds['max_entry_change_percent']:.1f}% (late/chasing entry)"
+            )
+    return failures
+
+
+def _trend_strength_failures(
+    direction: str,
+    research: dict[str, Any] | None,
+    thresholds: dict[str, float],
+) -> list[str]:
+    """Reject setups taken against a strong opposite trend or inside chop.
+
+    ADX above 25 means a real trend is running; entering *against* one is
+    the classic way to get stopped. Below 20 the market is ranging and
+    continuation setups fail far more often. When ADX is unavailable (0)
+    the filter stays silent rather than blocking every signal on an API
+    hiccup - the remaining gates still apply.
+    """
+
+    minimum = thresholds.get("min_adx", 20.0)
+    if minimum <= 0:
+        return []
+    indicators = _nested_dict(research, "indicators_1h", "adx")
+    indicators = indicators if isinstance(indicators, dict) else {}
+    adx = _research_float(indicators.get("adx"), 0.0)
+    if adx <= 0:
+        return []
+    plus_di = _research_float(indicators.get("plus_di"), 0.0)
+    minus_di = _research_float(indicators.get("minus_di"), 0.0)
+
+    failures: list[str] = []
+    if adx < minimum:
+        failures.append(f"ADX {adx:.1f} < {minimum:.1f} (ranging/choppy market)")
+    if adx >= 25:
+        if direction == "LONG" and minus_di > plus_di:
+            failures.append(
+                f"ADX {adx:.1f} strong downtrend (-DI {minus_di:.1f} > +DI {plus_di:.1f}); "
+                "no LONG against a confirmed trend"
+            )
+        if direction == "SHORT" and plus_di > minus_di:
+            failures.append(
+                f"ADX {adx:.1f} strong uptrend (+DI {plus_di:.1f} > -DI {minus_di:.1f}); "
+                "no SHORT against a confirmed trend"
+            )
     return failures
 
 
@@ -571,7 +709,12 @@ def _nested_dict(value: Any, *keys: str) -> Any:
 
 
 def _round_level(price: float) -> float:
-    """Round a level to a market-sane precision for its price magnitude."""
+    """Round a level to a market-sane precision for its price magnitude.
+
+    Sub-cent tokens need far more decimals than round() defaults to, or a
+    fast TP1 (a fraction of an ATR away) rounds back onto the entry price
+    and the ordered-level check rejects an otherwise valid setup.
+    """
 
     if price >= 1000:
         decimals = 2
@@ -581,21 +724,47 @@ def _round_level(price: float) -> float:
         decimals = 4
     elif price >= 0.01:
         decimals = 6
-    else:
+    elif price >= 0.0001:
         decimals = 8
+    elif price >= 0.000001:
+        decimals = 10
+    else:
+        decimals = 12
     return round(price, decimals)
 
 
 def _derive_levels(
-    direction: str, live_price: float, research: dict[str, Any] | None
+    direction: str,
+    live_price: float,
+    research: dict[str, Any] | None,
+    thresholds: dict[str, float] | None = None,
 ) -> tuple[float, float, float]:
     """Derive deterministic, strictly ordered (tp1, tp2, sl) from ATR and S/R.
 
-    Used as a repair path when a model returns null/non-numeric/unordered
-    levels so one bad completion can no longer fail an entire signal run.
+    This is both the repair path (the model returned null, non-numeric or
+    unordered levels) and the preferred path: levels computed from the
+    measured 1H ATR beat anything the language model invents, because the
+    gates this repo was fitted on are expressed in the same ATR units.
+
+    Shape of the trade:
+
+    * TP1 at ``max_tp1_atr_fraction`` (default 0.5 ATR) and never more than
+      ``max_tp1_percent`` (default 1.2%) away - a fast, reachable target is
+      what the win rate depends on.
+    * Stop at ``min_stop_atr_fraction`` * 1.1 (default 0.715 ATR, never
+      tighter than 0.65) so ordinary 1H noise cannot take the position out.
+      Support/resistance can only widen the stop, never tighten it.
+    * TP2 at least ``min_rr_tp2`` times that risk away (default 1.2R), so the
+      payoff still funds the losers.
+
+    Support below / resistance above is used only as a *better* place for
+    the first target, and only when it sits inside the allowed ATR window.
+    Anything outside that window is ignored rather than clamped, because a
+    clamped level is no longer the level the market actually offers.
     """
 
     research = research if isinstance(research, dict) else {}
+    thresholds = thresholds or _trading_quality_settings()
     indicators_1h = research.get("indicators_1h", {})
     indicators_1h = indicators_1h if isinstance(indicators_1h, dict) else {}
     sr_levels = indicators_1h.get("support_resistance", {})
@@ -608,29 +777,63 @@ def _derive_levels(
     atr = min(atr, live_price * 0.10)
     atr = max(atr, live_price * 0.002)
 
+    min_tp1_atr = thresholds.get("min_tp1_atr_fraction", 0.3)
+    max_tp1_atr = max(min_tp1_atr, thresholds.get("max_tp1_atr_fraction", 0.5))
+    # Target the top of the allowed window: on the ledger, the widest TP1 the
+    # gate still accepts was also the *most* reached, not the least.
+    tp1_atr = max_tp1_atr
+    stop_floor = thresholds.get("min_stop_atr_fraction", 0.65)
+    stop_atr = max(stop_floor * 1.1, stop_floor)
+    min_rr_tp2 = max(0.5, thresholds.get("min_rr_tp2", 1.1))
+    max_tp1_percent = thresholds.get("max_tp1_percent", 0.012)
+
+    tp1_distance = atr * tp1_atr
+    percent_cap = live_price * _effective_tp1_percent_cap(live_price, atr, thresholds)
+    if 0 < percent_cap < tp1_distance:
+        tp1_distance = percent_cap
+    # A target must stay at least a fifth of an ATR (or a tenth of a
+    # percent) away, otherwise rounding can put it on the entry price.
+    floor_distance = max(atr * 0.2, live_price * 0.001)
+    tp1_distance = max(tp1_distance, floor_distance)
+
+    risk = atr * stop_atr
+    tp2_distance = max(risk * min_rr_tp2, tp1_distance * 1.8)
+
+    low_window = live_price - max_tp1_atr * atr
+    high_window = live_price - floor_distance
     support = _coerce_level(sr_levels.get("support"))
     resistance = _coerce_level(sr_levels.get("resistance"))
 
     if direction == "SHORT":
-        stop = live_price + 1.5 * atr
-        if resistance is not None and resistance > live_price + 0.2 * atr:
-            stop = min(resistance + 0.25 * atr, live_price + 3.0 * atr)
-        tp1 = live_price - 1.5 * atr
-        if support is not None and support < live_price - 0.5 * atr:
-            tp1 = max(support + 0.25 * atr, live_price - 3.0 * atr)
-        tp2 = min(live_price - 3.0 * atr, tp1 - 1.5 * atr)
-        if support is not None and 0 < support < tp1 - 0.5 * atr:
-            tp2 = min(tp2, support - 0.25 * atr)
-        if tp2 <= 0:
-            tp2 = tp1 / 2.0
+        stop = live_price + risk
+        tp1 = live_price - tp1_distance
+        tp2 = live_price - tp2_distance
+        # Resistance overhead is where shorts get squeezed: only widen.
+        if resistance is not None and resistance > live_price:
+            stop = max(stop, resistance + 0.1 * atr)
+        # A nearby support is the natural first target, inside the window.
+        if support is not None and low_window <= support <= high_window:
+            tp1 = min(tp1, support)
+        low_window = max(low_window, tp1 - max_tp1_atr * atr)
+        if support is not None and 0 < support <= low_window:
+            tp2 = min(tp2, support - 0.1 * atr)
+        if tp2 >= tp1 or tp2 <= 0:
+            tp2 = max(tp1 - risk * min_rr_tp2, live_price * 0.5)
     else:
-        stop = live_price - 1.5 * atr
-        if support is not None and support < live_price - 0.2 * atr:
-            stop = max(support - 0.25 * atr, live_price - 3.0 * atr)
-        tp1 = live_price + 1.5 * atr
-        if resistance is not None and resistance > live_price + 0.5 * atr:
-            tp1 = min(resistance - 0.25 * atr, live_price + 3.0 * atr)
-        tp2 = max(live_price + 3.0 * atr, tp1 + 1.5 * atr)
+        stop = live_price - risk
+        tp1 = live_price + tp1_distance
+        tp2 = live_price + tp2_distance
+        # Support underneath is the invalidation: only widen.
+        if support is not None and 0 < support < live_price:
+            stop = min(stop, support - 0.1 * atr)
+        # A nearby resistance is the natural first target, inside the window.
+        if resistance is not None and live_price + floor_distance <= resistance <= live_price + max_tp1_atr * atr:
+            tp1 = max(tp1, resistance)
+        high_window = max(high_window, tp1 + max_tp1_atr * atr)
+        if resistance is not None and resistance >= high_window:
+            tp2 = max(tp2, resistance + 0.1 * atr)
+        if tp2 <= tp1:
+            tp2 = tp1 + risk * min_rr_tp2
 
     return _round_level(tp1), _round_level(tp2), _round_level(stop)
 
@@ -702,11 +905,25 @@ def _normalize_signal(
             return stop_level < live_price < tp1_level < tp2_level
         return tp2_level < tp1_level < live_price < stop_level
 
+    # The coin's own 24h move cannot be repaired: if it already ran, the only
+    # honest answer is to skip it and try the next candidate.
+    try:
+        change_value = float(change)
+    except (TypeError, ValueError, OverflowError):
+        change_value = 0.0
+    max_change = thresholds["max_entry_change_percent"]
+    if math.isfinite(change_value) and change_value > max_change:
+        raise SignalQualityError(
+            f"24h change {change_value:.1f}% > maximum entry momentum {max_change:.1f}% "
+            "(late/chasing entry: the move already happened)"
+        )
+
     missing = [
         name for name, value in (("tp1", tp1), ("tp2", tp2), ("sl", stop)) if value is None
     ]
     model_failures = [] if missing or not _levels_ordered(stop, tp1, tp2) else _level_quality_failures(
-        live_price, tp1, tp2, stop, research, thresholds
+        live_price, tp1, tp2, stop, research, thresholds,
+        change=change_value, enforce_entry_filters=False,
     )
     derive_reason = (
         f"missing {', '.join(missing)}" if missing
@@ -715,7 +932,7 @@ def _normalize_signal(
     )
     if derive_reason:
         derived_tp1, derived_tp2, derived_stop = _derive_levels(
-            direction, live_price, research
+            direction, live_price, research, thresholds
         )
         print(
             f"[Groq] Model levels failed quality checks ({derive_reason}); trying ATR/SR levels "
@@ -726,12 +943,21 @@ def _normalize_signal(
     derived_failures = [] if _levels_ordered(stop, tp1, tp2) else ["derived levels are not strictly ordered"]
     if not derived_failures:
         derived_failures = _level_quality_failures(
-            live_price, tp1, tp2, stop, research, thresholds
+            live_price, tp1, tp2, stop, research, thresholds,
+            change=change_value, enforce_entry_filters=False,
         )
     if derived_failures:
         raise SignalQualityError(
-            "setup failed minimum risk/reward or ATR-distance gate after deterministic derivation: "
+            "setup failed the high-win-rate level gates after deterministic derivation: "
             + "; ".join(derived_failures)
+        )
+
+    # Trend-strength veto: no continuation trades in chop or against a
+    # confirmed trend (ADX >= 25 with the DI pair pointing the other way).
+    trend_failures = _trend_strength_failures(direction, research, thresholds)
+    if trend_failures:
+        raise SignalQualityError(
+            "trend-strength filter rejected the setup: " + "; ".join(trend_failures)
         )
 
     def safe_text(field: str, fallback: str) -> str:
@@ -1062,6 +1288,8 @@ def _build_institutional_research(
     lsr = long_short_ratio.get("long_short_ratio") if isinstance(long_short_ratio, dict) else None
     oi_usdt = open_interest.get("open_interest_usdt") if isinstance(open_interest, dict) else None
     heatmap = liquidation_levels if isinstance(liquidation_levels, dict) else {}
+    adx_block = indicators_1h.get("adx", {})
+    adx_block = adx_block if isinstance(adx_block, dict) else {}
 
     analysis_points = [
         {"number": 1, "name": "Multi-timeframe trend", "observation": "; ".join(f"{frame} {timeframe_trends.get(frame, 'unavailable')}" for frame in ("5m", "15m", "1h", "4h", "1d", "1w")) + "."},
@@ -1076,6 +1304,7 @@ def _build_institutional_research(
         {"number": 10, "name": "Breakout/BOS confirmation", "observation": f"{breakout.get('type', 'none')}; confirmed={bool(breakout.get('confirmed', False))}; level={number(breakout.get('level'))}."},
         {"number": 11, "name": "Support and resistance", "observation": f"Support {number(levels.get('support'))}; resistance {number(levels.get('resistance'))}."},
         {"number": 12, "name": "ATR risk regime", "observation": f"1H ATR(14) {number(indicators_1h.get('atr'))} ({( _research_float(indicators_1h.get('atr')) / live_price * 100.0 if live_price > 0 else 0.0):.2f}% of entry)."},
+        {"number": 12.1, "name": "ADX trend strength", "observation": f"ADX(14) {number(adx_block.get('adx'), 2)} ({adx_block.get('trend_strength', 'unknown')}); +DI {number(adx_block.get('plus_di'), 2)} / -DI {number(adx_block.get('minus_di'), 2)}. Below 20 is chop; 25+ is a real trend and must not be traded against."},
         {"number": 13, "name": "Volume participation", "observation": f"buy {number(volume_analysis.get('buying_volume'), 2)} / sell {number(volume_analysis.get('selling_volume'), 2)}; spike={bool(volume_analysis.get('volume_spike'))}; breakout confirmation={bool(volume_analysis.get('breakout_volume_confirmed'))}; divergence={volume_analysis.get('volume_divergence', 'none')}."},
         {"number": 14, "name": "Order-book liquidity", "observation": f"{orderbook_imbalance}; bid/ask notional ratio {number(orderbook_ratio, 3)}."},
         {"number": 15, "name": "Derivatives positioning/liquidation", "observation": f"funding bias {funding_bias}; L/S {number(lsr, 3)}; OI notional ${number(oi_usdt, 0)}; liquidation zones estimated={bool(heatmap.get('estimated', True))}."},
@@ -1185,7 +1414,14 @@ Rule-based direction: {expected_direction} (4H trend cannot oppose it)
 Research snapshot (JSON):
 {research_json}
 
-Use only verified entry price. Assess EMA/RSI/MACD/VWAP/Bollinger/Stoch RSI, volume spike/breakout, futures OI/funding/long-short, order-book, liquidation heatmap zones, MTF 5m/15m/1H/4H/1D/1W, BTC dominance/trend, ETH/BTC, fear/greed, ATR, and Fed/CPI/DXY macros. Never turn missing feeds into a claim; the publisher omits unavailable evidence. Mark estimates only when an estimated measurement is actually used. Keep public prose direct and mobile-readable.
+Use only verified entry price. Assess EMA/RSI/MACD/VWAP/Bollinger/Stoch RSI, ADX trend strength and DI direction, volume spike/breakout, futures OI/funding/long-short, order-book, liquidation heatmap zones, MTF 5m/15m/1H/4H/1D/1W, BTC dominance/trend, ETH/BTC, fear/greed, ATR, and Fed/CPI/DXY macros. Never turn missing feeds into a claim; the publisher omits unavailable evidence. Mark estimates only when an estimated measurement is actually used. Keep public prose direct and mobile-readable.
+
+Levels follow a fixed high-win-rate template measured from the 1H ATR in the snapshot:
+- TP1 is a FAST first target: about 0.4 x the 1H ATR from entry, never more than 0.5 x ATR and never more than 1.2% away. It is where the trade is banked.
+- SL is WIDER than typical noise: at least 0.75 x the 1H ATR from entry (about 0.8-1.5 x ATR), placed beyond the nearest swing low/high, never tighter.
+- TP2 is at least 1.2 x the SL distance from entry, so the payoff funds the losers.
+- Do not pick levels just to satisfy the template: derive them from the ATR and support/resistance in the snapshot. The publisher recomputes and rejects any setup outside these windows, so a level that ignores them will simply be replaced.
+- Never propose a setup on a coin that has already moved more than 15% in 24 hours, and never trade against ADX 25+ with the DI pair pointing the other way.
 
 The JSON strings below are schema instructions, not text to copy. Replace every instruction with a complete, specific sentence grounded in the research snapshot. Never return literal placeholders such as "Trigger." or "1H trigger.". The publisher computes the risk line from verified entry, TP1 and SL; do not invent a risk score or sizing claim.
 

@@ -46,12 +46,13 @@ STATE_VERSION = 1
 POST_TYPES = ("market_overview", "rapid_alert", "explained_setup", "meme_community")
 # Extra dispatch types: never part of the automatic rotation plan, but
 # valid as explicit ``slot:`` requests that run beside the queue as forced
-# extras. The scorecard is the public, verified outcomes ledger (wins and
-# losses alike); the explainer is a data-driven educational post.
-MANUAL_ONLY_TYPES = ("scorecard", "educational_explainer")
-MANUAL_SLOT_NUMBERS = {"scorecard": 90, "educational_explainer": 91}
+# extras. The weekly scorecard was removed on request; the explainer is a
+# data-driven educational post that stays available for manual runs.
+# ``scorecard`` is intentionally absent: an unknown SLOT value is rejected
+# rather than silently producing a recap post nobody asked for.
+MANUAL_ONLY_TYPES = ("educational_explainer",)
+MANUAL_SLOT_NUMBERS = {"educational_explainer": 91}
 MANUAL_SLOT_NAMES = {
-    "scorecard": "Weekly Verified Setup Scorecard (extra)",
     "educational_explainer": "Educational Explainer (manual)",
 }
 DEFAULT_IN_FLIGHT_TIMEOUT_MINUTES = 45
