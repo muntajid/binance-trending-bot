@@ -108,7 +108,9 @@
     "min_adx_comment": "ADX below 20 is a ranging market where continuation setups fail; ADX 25+ with the opposite DI pair is a confirmed trend and no signal is taken against it. Missing ADX never blocks a signal.",
     "max_atr_percent": 4.0,
     "max_atr_percent_comment": "Skips coins whose 1H ATR is more than this share of price. On the ledger the fitted target/stop shape won 88% when ATR was under 1.5% of price, 80% at 1.5-3%, and 67% above 3%: a fast 0.5-ATR target is a small picture move on a calm coin and a coin-flip on a violent one.",
-    "max_candidate_attempts_comment": "Each attempt costs a ~19-request research snapshot. 12 attempts meant up to ~228 requests per run with no 429 backoff, which on shared GitHub runner IPs produced empty research snapshots (every trend 'unavailable', so no direction consensus). 6 keeps a full rotation's worth of tries while staying well inside Binance weight limits; market_data now retries 418/429 with exponential backoff."
+    "max_candidate_attempts_comment": "Each attempt costs a ~19-request research snapshot. 12 attempts meant up to ~228 requests per run with no 429 backoff, which on shared GitHub runner IPs produced empty research snapshots (every trend 'unavailable', so no direction consensus). 6 keeps a full rotation's worth of tries while staying well inside Binance weight limits; market_data now retries 418/429 with exponential backoff.",
+    "min_direction_votes": 2,
+    "min_direction_votes_comment": "How many of the four direction inputs (1H trend, 4H trend, RSI, price-vs-VWAP) must agree and point the same way. Was effectively 3, which blocked every candidate in run #755 - a 2-of-4 read such as {1H up, 4H sideways, RSI 58, price above VWAP} is a perfectly valid continuation. 2 keeps the guard meaningful (the 4H still cannot oppose the side) without paralysing the slot. This is a sanity guard, not the edge: the win-rate driver is TP1 distance."
   },
   "content": {
     "hook_max_chars": 70,

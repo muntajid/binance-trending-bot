@@ -49,7 +49,12 @@ class SignalQualityError(ValueError):
 
 
 _SIGNAL_REGENERATION_ATTEMPTS = 2
-_MIN_DIRECTION_VOTES = 3
+# Two agreeing inputs out of four is enough. Requiring three proved far too
+# strict in production: run #755 blocked every one of seven candidates
+# ({'1h':1,'4h':0,'rsi':1,'vwap':1} is a perfectly good LONG) and the slot
+# published nothing. The direction rule is a sanity guard, not the edge - the
+# measured win-rate driver is how far TP1 sits, not how many votes agree.
+DEFAULT_MIN_DIRECTION_VOTES = 2
 
 
 def get_live_price(coin: str) -> float:
@@ -472,11 +477,29 @@ def _trend_vote(value: Any) -> int:
     return 0
 
 
+def _min_direction_votes(overrides: dict[str, Any] | None = None) -> int:
+    """Read ``trading.min_direction_votes`` (1-4), defaulting to 2."""
+
+    values: dict[str, Any] = {}
+    try:
+        stored = trade_state.load_config().get("trading", {})
+        if isinstance(stored, dict):
+            values.update(stored)
+    except Exception:
+        pass
+    if isinstance(overrides, dict):
+        values.update(overrides)
+    try:
+        return max(1, min(4, int(values.get("min_direction_votes", DEFAULT_MIN_DIRECTION_VOTES))))
+    except (TypeError, ValueError, OverflowError):
+        return DEFAULT_MIN_DIRECTION_VOTES
+
+
 def rule_based_direction(
     live_price: float,
     research: dict[str, Any] | None,
     *,
-    min_votes: int = _MIN_DIRECTION_VOTES,
+    min_votes: int = DEFAULT_MIN_DIRECTION_VOTES,
 ) -> tuple[str | None, dict[str, int]]:
     """Infer a direction from 1H/4H trends, RSI and price-vs-VWAP evidence.
 
@@ -727,6 +750,28 @@ def _trend_strength_failures(
                 "no SHORT against a confirmed trend"
             )
     return failures
+
+
+def direction_inputs(research: dict[str, Any] | None, live_price: float) -> str:
+    """Render the raw direction inputs for a CI log.
+
+    A bare vote dict cannot explain *why* a setup was rejected - the run #755
+    log printed ``{'1h_trend': 0, '4h_trend': 0, ...}`` with no way to tell
+    whether the trends were genuinely sideways or simply missing. This prints
+    the readings the votes were derived from, plus the required count.
+    """
+
+    research = research if isinstance(research, dict) else {}
+    timeframes = research.get("timeframe_trends", {})
+    timeframes = timeframes if isinstance(timeframes, dict) else {}
+    indicators = research.get("indicators_1h", {})
+    indicators = indicators if isinstance(indicators, dict) else {}
+    return (
+        f"1h_trend={timeframes.get('1h', timeframes.get('1H'))!r} "
+        f"4h_trend={timeframes.get('4h', timeframes.get('4H'))!r} "
+        f"rsi={indicators.get('rsi')!r} vwap={indicators.get('vwap')!r} "
+        f"price={live_price!r} min_votes={_min_direction_votes()}"
+    )
 
 
 def cheap_setup_failures(
@@ -1439,9 +1484,14 @@ def generate_signal_with_groq(
         live_price=live_price,
         trending_bonus=trending_bonus,
     )
-    expected_direction, votes = rule_based_direction(live_price, institutional_research)
+    expected_direction, votes = rule_based_direction(
+        live_price, institutional_research
+    )
     if expected_direction is None:
-        raise SignalQualityError(f"No rule-based direction consensus for {coin}: {votes}")
+        raise SignalQualityError(
+            f"No rule-based direction consensus for {coin}: {votes} | "
+            f"inputs: {direction_inputs(institutional_research, live_price)}"
+        )
     atr = _research_float(_nested_dict(institutional_research, "indicators_1h", "atr"))
     if atr <= 0:
         raise SignalQualityError(f"Verified 1H ATR is unavailable for {coin}")
