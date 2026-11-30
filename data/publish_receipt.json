@@ -1,15 +1,21 @@
 {
-  "slot": 90,
-  "type": "scorecard",
-  "name": "Weekly Verified Setup Scorecard (extra)",
-  "forced": true,
-  "published_utc": "2026-11-30T00:22:25.907511+00:00",
+  "slot": 0,
+  "type": "market_overview",
+  "name": "BTC outlook",
+  "forced": false,
+  "published_utc": "2026-11-30T03:01:03.348990+00:00",
   "day_utc": "2026-11-30",
-  "run_id": "46328452018",
-  "rotation": 19,
-  "mode": "text",
+  "run_id": "46344305032",
+  "rotation": 20,
+  "mode": "image",
   "attempts": 1,
   "degraded": false,
   "coin": null,
-  "pending_after": []
+  "pending_after": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
 }

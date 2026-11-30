@@ -1,15 +1,246 @@
 {
-  "type": "scorecard",
-  "stats": {
-    "days": 7,
-    "closed": 21,
-    "tp2": 4,
-    "tp1_partial": 4,
-    "stopped": 16,
-    "expired": 1,
-    "superseded": 0,
-    "open": 0,
-    "avg_tp2_pct": 12.968764224486156,
-    "avg_stop_pct": 3.812014848115688
-  }
+  "headline": "Bitcoin steadies in tight range amid extreme fear and strong dominance",
+  "hook_line": "BTC holds near $60.4k as dominance stays 58.7% and Fear index at 19",
+  "what_flips_bullish": "A close above 61000 resistance with price also crossing above the 4H",
+  "what_flips_bearish": "A break and close below 60386 support, especially under the 4H EMA20",
+  "btc_price": 60449.61,
+  "btc_change": 1.844,
+  "eth_price": 1672.7,
+  "eth_change": 1.621,
+  "market_phase": "Consolidation",
+  "btc_thesis": "1H shows bullish HH‑HL continuation with RSI 59.9 and price above EMA20/50, while 4H flips to LL‑LH bearish continuation, EMA50 below price and RSI 56.7, keeping BTC trapped between support 60386 and resistance 61000.",
+  "altcoin_summary": "Altcoins are outpacing BTC with ~9.99% average 24h gain; top gainers MARSCOIN (+23.4%), EUL (+22.1%) signal capital rotation into high‑beta assets.",
+  "btc_support": 60386.0,
+  "btc_resistance": 61000.0,
+  "strategy_outlook": "Trade the range: consider buying near 60390 with tight stops below 60300; look for short entries if price pierces 61000 and fails, targeting the 60386 support zone.",
+  "btc_indicators_1h": {
+    "close": 60450.6,
+    "ema_20": 59898.65664621687,
+    "ema_50": 59815.12642573917,
+    "ema_200": 60200.23929494077,
+    "rsi": 59.96721776951766,
+    "macd": {
+      "macd": 203.06161145051738,
+      "signal": 145.68661851547478,
+      "histogram": 57.3749929350426
+    },
+    "bollinger_bands": {
+      "upper": 61021.216933934214,
+      "middle": 59747.5225,
+      "lower": 58473.828066065784,
+      "bandwidth": 4.263589118475047,
+      "position": 0.7759992825862944
+    },
+    "stoch_rsi": {
+      "k": 49.80372623804906,
+      "d": 67.84268235114614
+    },
+    "vwap": 60201.74953754532,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 60189.81,
+      "resistance": 61000.0,
+      "levels": [
+        58237.0,
+        59037.416666666664,
+        59605.380000000005,
+        60189.81,
+        61000.0
+      ]
+    },
+    "trendlines": {
+      "trend": "uptrend",
+      "higher_highs": true,
+      "higher_lows": true,
+      "lower_highs": false,
+      "lower_lows": false,
+      "structure": "HH/HL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "HH-HL bullish continuation",
+    "atr": 572.2657142857149
+  },
+  "btc_indicators_4h": {
+    "close": 60451.08,
+    "ema_20": 59967.83805243837,
+    "ema_50": 60525.70835084388,
+    "ema_200": 64162.20261215856,
+    "rsi": 56.65513888717956,
+    "macd": {
+      "macd": -108.60400238835427,
+      "signal": -203.0092046640391,
+      "histogram": 94.40520227568481
+    },
+    "bollinger_bands": {
+      "upper": 61589.25924576771,
+      "middle": 60063.07200000001,
+      "lower": 58536.884754232306,
+      "bandwidth": 5.081948674778745,
+      "position": 0.6271167745229121
+    },
+    "stoch_rsi": {
+      "k": 85.41241897589116,
+      "d": 64.67329510210455
+    },
+    "vwap": 61817.28213165937,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 60386.0,
+      "resistance": 61000.0,
+      "levels": [
+        57300.38,
+        58237.0,
+        58831.81333333333,
+        59915.0,
+        60386.0,
+        61000.0,
+        61646.185,
+        62104.42,
+        64603.12
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 796.9692857142873
+  },
+  "eth_indicators_1h": {
+    "close": 1672.71,
+    "ema_20": 1656.3233421520117,
+    "ema_50": 1657.8557130315623,
+    "ema_200": 1679.1035381817085,
+    "rsi": 58.19830926382532,
+    "macd": {
+      "macd": 4.106999870501795,
+      "signal": 2.086231932023422,
+      "histogram": 2.020767938478373
+    },
+    "bollinger_bands": {
+      "upper": 1685.6976997682334,
+      "middle": 1651.8490000000002,
+      "lower": 1618.000300231767,
+      "bandwidth": 4.098280141615032,
+      "position": 0.8081506844108939
+    },
+    "stoch_rsi": {
+      "k": 53.10530543222141,
+      "d": 64.85402124948673
+    },
+    "vwap": 1675.9216108141727,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 1668.03,
+      "resistance": 1681.43,
+      "levels": [
+        1603.23,
+        1620.0,
+        1638.6059999999998,
+        1653.9959999999999,
+        1668.03,
+        1681.43
+      ]
+    },
+    "trendlines": {
+      "trend": "sideways",
+      "higher_highs": true,
+      "higher_lows": false,
+      "lower_highs": false,
+      "lower_lows": true,
+      "structure": "HH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "mixed structure (HH/LL)",
+    "atr": 17.07142857142862
+  },
+  "eth_indicators_4h": {
+    "close": 1672.71,
+    "ema_20": 1665.5962545149393,
+    "ema_50": 1688.8631087695906,
+    "ema_200": 1798.492237681913,
+    "rsi": 50.627759979218986,
+    "macd": {
+      "macd": -8.763156479153622,
+      "signal": -10.836575047954636,
+      "histogram": 2.0734185688010136
+    },
+    "bollinger_bands": {
+      "upper": 1725.3330518109765,
+      "middle": 1669.5075000000002,
+      "lower": 1613.6819481890238,
+      "bandwidth": 6.68766708876436,
+      "position": 0.528683102057311
+    },
+    "stoch_rsi": {
+      "k": 93.51893644411524,
+      "d": 64.80015861456756
+    },
+    "vwap": 1730.7065475487345,
+    "candlestick_patterns": [
+      "bullish_engulfing"
+    ],
+    "support_resistance": {
+      "support": 1668.47,
+      "resistance": 1681.43,
+      "levels": [
+        1606.045,
+        1634.3249999999998,
+        1648.35,
+        1668.47,
+        1681.43,
+        1696.5,
+        1711.68,
+        1731.26,
+        1753.8000000000002,
+        1845.07
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 25.05285714285716
+  },
+  "btc_dominance": {
+    "btc_dominance_percent": 58.74781543438985,
+    "total_mcap_proxy": 2071886602790.1519,
+    "source": "CoinGecko global market data",
+    "estimated": false
+  },
+  "fear_greed": {
+    "value": 19,
+    "classification": "Extreme Fear",
+    "estimated": false,
+    "source": "alternative.me Fear & Greed Index"
+  },
+  "groq_model": "openai/gpt-oss-120b",
+  "type": "market_overview"
 }
