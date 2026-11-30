@@ -506,6 +506,93 @@ def calculate_atr(klines: Iterable[Any], period: int = 14) -> float:
         return 0.0
 
 
+def calculate_adx(klines: Iterable[Any], period: int = 14) -> dict[str, float]:
+    """Return the latest Wilder ADX plus +DI/-DI directional readings.
+
+    ADX measures trend *strength* regardless of direction. Published
+    backtests put the useful line at 25: below it price is chopping and
+    trend-continuation entries fail far more often. Readings are returned
+    with ``adx=0`` when there are too few candles to warm the average, so
+    callers must treat 0 as "unknown", never as "strong".
+    """
+
+    neutral = {"adx": 0.0, "plus_di": 0.0, "minus_di": 0.0, "trend_strength": "unknown"}
+    try:
+        candles = _candles(klines)
+        length = _period(period, 14)
+        if len(candles) < length * 2:
+            return neutral
+
+        true_ranges: list[float] = []
+        plus_moves: list[float] = []
+        minus_moves: list[float] = []
+        for index, candle in enumerate(candles):
+            if index == 0:
+                true_ranges.append(candle["high"] - candle["low"])
+                plus_moves.append(0.0)
+                minus_moves.append(0.0)
+                continue
+            previous = candles[index - 1]
+            up_move = candle["high"] - previous["high"]
+            down_move = previous["low"] - candle["low"]
+            plus_moves.append(up_move if up_move > down_move and up_move > 0 else 0.0)
+            minus_moves.append(down_move if down_move > up_move and down_move > 0 else 0.0)
+            true_ranges.append(
+                max(
+                    candle["high"] - candle["low"],
+                    abs(candle["high"] - previous["close"]),
+                    abs(candle["low"] - previous["close"]),
+                )
+            )
+
+        def wilder(values: list[float]) -> list[float]:
+            """Wilder's smoothing: seed with a simple sum, then roll forward."""
+            smoothed = [sum(values[:length])]
+            for value in values[length:]:
+                smoothed.append(smoothed[-1] - smoothed[-1] / length + value)
+            return smoothed
+
+        smooth_tr = wilder(true_ranges)
+        smooth_plus = wilder(plus_moves)
+        smooth_minus = wilder(minus_moves)
+
+        dx_values: list[float] = []
+        plus_di = minus_di = 0.0
+        for index in range(len(smooth_tr)):
+            if smooth_tr[index] <= 0:
+                dx_values.append(0.0)
+                continue
+            plus_di = 100.0 * smooth_plus[index] / smooth_tr[index]
+            minus_di = 100.0 * smooth_minus[index] / smooth_tr[index]
+            denominator = plus_di + minus_di
+            dx_values.append(100.0 * abs(plus_di - minus_di) / denominator if denominator > 0 else 0.0)
+
+        if len(dx_values) < length:
+            return neutral
+        adx = sum(dx_values[:length]) / length
+        for value in dx_values[length:]:
+            adx = (adx * (length - 1) + value) / length
+        if not isfinite(adx):
+            return neutral
+
+        if adx >= 40:
+            strength = "very_strong"
+        elif adx >= 25:
+            strength = "strong"
+        elif adx >= 20:
+            strength = "developing"
+        else:
+            strength = "weak"
+        return {
+            "adx": adx,
+            "plus_di": plus_di if isfinite(plus_di) else 0.0,
+            "minus_di": minus_di if isfinite(minus_di) else 0.0,
+            "trend_strength": strength,
+        }
+    except Exception:
+        return neutral
+
+
 def calculate_all_indicators(klines: Iterable[Any]) -> dict[str, Any]:
     """Compute the complete stable indicator bundle used by signal analysis."""
     try:
@@ -532,6 +619,7 @@ def calculate_all_indicators(klines: Iterable[Any]) -> dict[str, Any]:
             "breakout_breakdown": detect_breakout_breakdown(candles, levels),
             "market_structure": detect_market_structure(candles),
             "atr": calculate_atr(candles),
+            "adx": calculate_adx(candles),
         }
     except Exception:
         return {
@@ -563,4 +651,5 @@ def calculate_all_indicators(klines: Iterable[Any]) -> dict[str, Any]:
             "breakout_breakdown": {"type": "none", "level": None, "confirmed": False},
             "market_structure": "insufficient data",
             "atr": 0.0,
+            "adx": {"adx": 0.0, "plus_di": 0.0, "minus_di": 0.0, "trend_strength": "unknown"},
         }

@@ -92,26 +92,66 @@ class DraftQualityTests(unittest.TestCase):
             sg.generate_signal_with_groq("ETH", 100, 6, "BTC")
         self.assertEqual(client.chat.completions.create.call_count, 2)
 
-    def test_weak_rr_is_repaired_and_risk_text_is_not_trusted(self):
-        signal = normalize(draft(tp1=100.2, tp2=101, sl=98,
+    def test_far_targets_are_repaired_into_a_fast_target_and_wide_stop(self):
+        # A 4.5-ATR first target is the old "swing without a swing stop"
+        # shape; it must be repaired into a fast TP1 with a noise-proof stop.
+        signal = normalize(draft(tp1=109, tp2=118, sl=98,
                                  risk_management={"risk_reward": 99, "position_sizing": "all in"}))
-        self.assertGreaterEqual(abs(signal["tp1"] - 100) / abs(100 - signal["sl"]), 1)
-        self.assertGreaterEqual(abs(signal["tp2"] - 100) / abs(100 - signal["sl"]), 2)
-        self.assertGreaterEqual(abs(signal["tp1"] - 100) / 2, 0.6)
+        distance_atr = abs(signal["tp1"] - 100) / 2.0
+        self.assertLessEqual(distance_atr, 0.5 + 1e-9)
+        self.assertGreaterEqual(distance_atr, 0.3 - 1e-9)
+        self.assertGreaterEqual(abs(100 - signal["sl"]) / 2.0, 0.65 - 1e-9)
+        self.assertGreaterEqual(
+            abs(signal["tp2"] - 100) / abs(100 - signal["sl"]), 1.2 - 1e-9
+        )
         self.assertNotIn("all in", str(signal["risk_management"]))
 
-    def test_tp1_atr_distance_is_enforced_even_when_rr_is_good(self):
-        weak_distance = draft(tp1=100.5, tp2=101, sl=99.5)
-        with mock.patch.object(sg, "_derive_levels", return_value=(100.5, 101, 99.5)):
+    def test_targets_outside_the_atr_window_are_rejected(self):
+        # Too far: TP1 3 ATR away cannot be repaired into a scalp that the
+        # gates would also accept, so the setup is skipped, not stretched.
+        with mock.patch.object(sg, "_derive_levels", return_value=(106, 108, 95)):
             with self.assertRaisesRegex(sg.SignalQualityError, "ATR"):
-                normalize(weak_distance)
+                normalize(draft(tp1=106, tp2=108, sl=95))
+        # Too close: a TP1 inside a fifth of an ATR pays for nothing.
+        with mock.patch.object(sg, "_derive_levels", return_value=(100.2, 101, 99.9)):
+            with self.assertRaisesRegex(sg.SignalQualityError, "ATR"):
+                normalize(draft(tp1=100.2, tp2=101, sl=99.9))
+
+    def test_tight_stop_inside_normal_noise_is_rejected(self):
+        # 0.25 ATR of stop is inside 1H noise; the setup is skipped.
+        with mock.patch.object(sg, "_derive_levels", return_value=(100.4, 102, 99.5)):
+            with self.assertRaisesRegex(sg.SignalQualityError, "stop distance"):
+                normalize(draft(tp1=100.4, tp2=102, sl=99.5))
 
     def test_failed_derived_rr_skips_instead_of_stretching_targets(self):
-        with mock.patch.object(sg, "_derive_levels", return_value=(101, 102, 95)):
+        with mock.patch.object(sg, "_derive_levels", return_value=(101, 101.5, 95)):
             with self.assertRaises(sg.SignalQualityError):
                 normalize(draft(tp1=100.2, tp2=101, sl=98))
         with self.assertRaises(sg.SignalQualityError):
             normalize(trading_config={"min_rr_tp1": 3.0, "min_rr_tp2": 4.0})
+
+    def test_chasing_a_coin_that_already_ran_is_refused(self):
+        with self.assertRaisesRegex(sg.SignalQualityError, "entry momentum"):
+            sg._normalize_signal(
+                draft(tp1=100.4, tp2=102, sl=99),
+                coin="ETH", live_price=100.0, change=42.0, trending_bonus="BTC",
+                model="offline", research=research(),
+            )
+
+    def test_strong_opposite_trend_and_chop_are_vetoed(self):
+        thresholds = sg._trading_quality_settings(None)
+        chop = research()
+        chop["indicators_1h"]["adx"] = {"adx": 15.0, "plus_di": 20.0, "minus_di": 18.0}
+        self.assertTrue(sg._trend_strength_failures("LONG", chop, thresholds))
+        opposed = research()
+        opposed["indicators_1h"]["adx"] = {"adx": 32.0, "plus_di": 10.0, "minus_di": 30.0}
+        self.assertTrue(sg._trend_strength_failures("LONG", opposed, thresholds))
+        self.assertEqual(sg._trend_strength_failures("SHORT", opposed, thresholds), [])
+        trending = research()
+        trending["indicators_1h"]["adx"] = {"adx": 32.0, "plus_di": 30.0, "minus_di": 10.0}
+        self.assertEqual(sg._trend_strength_failures("LONG", trending, thresholds), [])
+        # Missing ADX never blocks a signal on its own.
+        self.assertEqual(sg._trend_strength_failures("LONG", research(), thresholds), [])
 
     def test_missing_atr_or_conflicting_direction_cannot_publish(self):
         snapshot = research()
@@ -159,10 +199,12 @@ class EditorialReportTests(unittest.TestCase):
     def test_public_rr_is_computed_once_without_confidence_or_validation(self):
         signal = normalize(draft(confidence=1, validation_score=1,
                                  risk_management={"risk_reward": 99, "guidance": "Use 99R"}))
+        expected_rr = abs(signal["tp1"] - 100) / abs(100 - signal["sl"])
+        label = f"RR 1:{expected_rr:.2f}"
         for formatter in (poster.format_explained_post, poster.format_rapid_alert_post):
             text = formatter(signal)
-            self.assertIn("RR 1:2.00", text)
-            self.assertIn("RR 1:2.00 to TP1", text)
+            self.assertIn(label, text)
+            self.assertIn(f"{label} to TP1", text)
             self.assertNotIn("99", text)
             self.assertNotIn("Conf", text)
             self.assertNotIn("validation", text)
@@ -204,16 +246,27 @@ class EditorialReportTests(unittest.TestCase):
             self.assertLessEqual(len(re.findall(r"\$[A-Za-z]+", text)), 1)
 
     def test_small_token_prices_are_not_rounded_into_partial_or_zero_prices(self):
+        # Sub-cent levels must survive rounding with full precision: a fast
+        # TP1 on a micro-cap is a fraction of a cent, not a whole one.
         text_signal = sg._normalize_signal(
             draft(tp1=0.00000038, tp2=0.00000040, sl=0.00000034,
                   hook_line="BTTC holds its reclaim as measured momentum improves"),
             coin="BTTC", live_price=0.00000036, change=6, trending_bonus="BTC", model="offline",
             research={"timeframe_trends": {"1h": "bullish", "4h": "bullish"},
                       "indicators_1h": {"atr": 0.00000002, "rsi": 58, "vwap": 0.00000035}},
+            # One ATR is 5.6% of price, far above the volatility gate, so this
+            # exercises rounding rather than the volatility filter.
+            trading_config={"max_atr_percent": 0},
         )
+        self.assertLess(text_signal["sl"], 0.00000036)
+        self.assertGreater(text_signal["tp1"], 0.00000036)
+        self.assertGreater(text_signal["tp2"], text_signal["tp1"])
         text = poster.format_explained_post(text_signal)
-        for value in ("Entry CMP $0.00000036", "TP1 $0.00000038", "TP2 $0.0000004", "SL $0.00000034"):
-            self.assertIn(value, text)
+        self.assertIn("Entry CMP $0.00000036", text)
+        for level in ("tp1", "tp2", "sl"):
+            self.assertIn(f"${text_signal[level]:.8f}", text)
+        # No level may collapse to a misleading sub-cent zero.
+        self.assertNotIn("$0.0 ", text)
 
     def test_humor_is_explicitly_fictional(self):
         text = poster.format_meme_community_post({"title": "Trader thoughts", "content": "Me: coffee. Also me: chart.",
@@ -311,10 +364,13 @@ class EngineReportTests(unittest.TestCase, TempStateMixin):
         self.assertIn(1, self.state()["pending"])
         self.assertEqual(self.state()["published"], [])
 
-    def test_weekly_recap_and_ready_output_are_wired_into_workflow(self):
+    def test_weekly_recap_is_gone_and_ready_output_is_still_wired(self):
         workflow = Path(".github/workflows/signal.yml").read_text()
-        self.assertIn('cron: "17 18 * * 0"', workflow)
-        self.assertIn("&& 'scorecard'", workflow)
+        # The Sunday recap cron and its scorecard dispatch were removed.
+        self.assertNotIn("17 18 * * 0", workflow)
+        self.assertNotIn("          - scorecard", workflow)
+        self.assertNotIn("'scorecard'", workflow)
+        self.assertIn('cron: "0 * * * *"', workflow)
         self.assertIn("id: generate", workflow)
         self.assertEqual(workflow.count("steps.generate.outputs.ready == 'true' && inputs.preview != true"), 3)
 

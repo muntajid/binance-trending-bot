@@ -156,9 +156,11 @@ class SignalNormalizationTests(unittest.TestCase):
         )
         self.assertTrue(derived["sl"] < 100 < derived["tp1"] < derived["tp2"])
 
-        # String levels with currency noise are coerced, not rejected.
+        # String levels with currency noise are coerced, not rejected: this
+        # setup already satisfies every gate, so the values survive intact.
+        fast_levels = {"tp1": "$100.8", "tp2": "101.98", "sl": "98.35"}
         coerced = signal_generator._normalize_signal(
-            {**VALID_PROSE, "direction": "LONG", "tp1": "$110.0", "tp2": "115", "sl": "95"},
+            {**VALID_PROSE, "direction": "LONG", **fast_levels},
             coin="ETH",
             live_price=100,
             change=1,
@@ -166,11 +168,11 @@ class SignalNormalizationTests(unittest.TestCase):
             model="offline-test",
             research=self._research(),
         )
-        self.assertEqual((coerced["tp1"], coerced["tp2"], coerced["sl"]), (110.0, 115.0, 95.0))
+        self.assertEqual((coerced["tp1"], coerced["tp2"], coerced["sl"]), (100.8, 101.98, 98.35))
 
-        # Valid model levels are retained untouched.
+        # The same levels as numbers are retained untouched too.
         retained = signal_generator._normalize_signal(
-            {**VALID_PROSE, "direction": "LONG", "tp1": 110, "tp2": 115, "sl": 95},
+            {**VALID_PROSE, "direction": "LONG", "tp1": 100.8, "tp2": 101.98, "sl": 98.35},
             coin="ETH",
             live_price=100,
             change=1,
@@ -178,7 +180,7 @@ class SignalNormalizationTests(unittest.TestCase):
             model="offline-test",
             research=self._research(),
         )
-        self.assertEqual((retained["tp1"], retained["tp2"], retained["sl"]), (110, 115, 95))
+        self.assertEqual((retained["tp1"], retained["tp2"], retained["sl"]), (100.8, 101.98, 98.35))
 
     def test_derived_levels_stay_ordered_without_research(self):
         for direction, live_price in (("LONG", 0.0589), ("SHORT", 0.0589), ("LONG", 118_000.0)):

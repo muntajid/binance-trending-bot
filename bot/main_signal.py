@@ -2,8 +2,9 @@
 
 Executes the six-slot rotation in ``bot/config.json``: one BTC outlook, one
 explicitly fictional community meme and four concise explained setups. Manual
-rapid alerts and educational posts remain available; a weekly scorecard
-summarizes the ledger, including losses, without changing TP/SL hit handling.
+rapid alerts and educational posts remain available. The weekly scorecard
+recap was removed on request; trade outcomes are still recorded silently in
+the ledger, and TP/SL handling is unchanged.
 
 Which of those four shapes a run takes is decided by :mod:`bot.schedule`: the
 next *pending* slot of the continuous rotation. It is neither derived from the
@@ -36,8 +37,6 @@ from bot.poster import (
     format_market_overview_post,
     format_meme_community_post,
     format_rapid_alert_post,
-    format_scorecard_post,
-    scorecard_stats,
 )
 from bot.signal_generator import (
     generate_explainer_with_groq,
@@ -459,9 +458,10 @@ def build_signal_post(
     """Return ``(post_text, payload, chart_path, effects)`` for a coin signal."""
 
     try:
-        max_attempts = min(20, max(1, int(config.get("trading", {}).get("max_candidate_attempts", 5))))
+        max_attempts = min(20, max(1, int(config.get("trading", {}).get("max_candidate_attempts", 12))))
     except (TypeError, ValueError, OverflowError):
-        max_attempts = 5
+        max_attempts = 12
+
     previous_angle = ""
     try:
         previous_payload = json.loads(Path(LATEST_SIGNAL_FILE).read_text(encoding="utf-8"))
@@ -546,26 +546,6 @@ def build_signal_post(
     return post, signal, chart_path, effects
 
 
-def build_scorecard_post(config: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
-    """Return ``(post_text, payload, "")`` for the weekly/manual aggregate-scorecard slot.
-
-    Fully deterministic: every number comes from the candle-scanned trade
-    ledger (data/closed_trades.json + data/active_trades.json). No LLM call,
-    no chart - a text post is the honest format for an outcomes table.
-    """
-
-    print("[Engine] Building the verified setup scorecard (7d window)...")
-    closed = _read_json_list(CLOSED_TRADES_FILE)
-    try:
-        days = int(config.get("scorecard_days", 7))
-    except (TypeError, ValueError):
-        days = 7
-    stats = scorecard_stats(closed, _read_json_list(ACTIVE_FILE), days=days, now=_utc_now())
-    payload = {"type": "scorecard", "stats": stats}
-    post = format_scorecard_post(stats)
-    return post, payload, ""
-
-
 def build_explainer_post(config: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
     """Return ``(post_text, payload, chart_path)`` for the manual explainer slot."""
 
@@ -648,8 +628,6 @@ def run() -> None:
             post, payload, chart_path = _with_duplicate_guard(build_market_overview, config)
         elif mode == "meme_community":
             post, payload, chart_path = _with_duplicate_guard(build_meme_post, config)
-        elif mode == "scorecard":
-            post, payload, chart_path = _with_duplicate_guard(build_scorecard_post, config)
         elif mode == "educational_explainer":
             post, payload, chart_path = _with_duplicate_guard(build_explainer_post, config)
         else:

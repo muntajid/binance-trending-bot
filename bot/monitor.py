@@ -203,7 +203,8 @@ def _deduplicate_active_trades(
         status = str(trade.get("status", "ACTIVE")).upper().strip()
 
         # A non-active record does not belong in active_trades.json. Archive it
-        # idempotently but do not rewrite a meaningful terminal status.
+        # idempotently but do not rewrite a meaningful terminal status
+        # (TP1_HIT / TP2_HIT / SL_HIT / EXPIRED all stay as recorded).
         if status != "ACTIVE":
             trade.setdefault("closed_at", cleanup_iso)
             superseded.append(trade)
@@ -539,6 +540,31 @@ def _close_trade(
     save_closed(trade)
 
 
+def _close_trade_on_tp1(
+    trade: dict[str, Any],
+    event: TradeEvent,
+    card_path: str,
+) -> None:
+    """Bank the position at TP1 and close the setup as a win.
+
+    The high-win-rate model this repo now trades is a fast first target and
+    a wide stop: TP1 sits ~0.4 ATR away while the stop is ~0.83 ATR away.
+    Holding through TP1 to TP2 means giving back the whole banked move on
+    the (far more frequent) stop-out, which is exactly what produced the
+    old 26% TP2 / 72% SL split.
+
+    So TP1 is the exit. The trade closes as ``TP1_HIT`` and the monitor
+    posts the target-hit card once. ``tp2`` and ``sl`` stay in the record
+    so the level quality (and the counterfactual) remain auditable, and so
+    the scorecard can still report how far setups ran.
+    """
+
+    _record_tp1(trade, event, card_path)
+    trade["tp2_reference"] = trade.get("tp2")
+    trade["sl_reference"] = trade.get("sl")
+    _close_trade(trade, event, "TP1_HIT")
+
+
 def check_trades_and_maybe_post(publish_func: PublishFunction) -> None:
     trades = load_active()
 
@@ -626,14 +652,18 @@ def check_trades_and_maybe_post(publish_func: PublishFunction) -> None:
 
             if terminal and terminal.kind == "SL":
                 # If TP1 occurred in an earlier candle before the later SL,
-                # preserve the target-hit post that the delayed monitor missed.
+                # the banked target was reached first: that is a win, and its
+                # card must still be published because the delayed monitor
+                # missed the moment. Only setups that never reached TP1 count
+                # as a loss.
                 if new_tp1 and not trade.get("tp1_hit"):
                     card_path = _publish_target_hit(publish_func, trade, new_tp1)
-                    _record_tp1(trade, new_tp1, card_path)
+                    _close_trade_on_tp1(trade, new_tp1, card_path)
                     print(
                         f"[Monitor] Historical TP1 detected for {coin} before later SL; "
-                        "image published"
+                        "image published and trade banked as a win"
                     )
+                    continue
 
                 _close_trade(trade, terminal, "SL_HIT")
                 print(
@@ -644,11 +674,13 @@ def check_trades_and_maybe_post(publish_func: PublishFunction) -> None:
 
             if new_tp1 and not trade.get("tp1_hit"):
                 card_path = _publish_target_hit(publish_func, trade, new_tp1)
-                _record_tp1(trade, new_tp1, card_path)
+                _close_trade_on_tp1(trade, new_tp1, card_path)
                 print(
                     f"[Monitor] TP1 detected for {coin} at "
-                    f"{_iso_utc(new_tp1.happened_at)}; image published"
+                    f"{_iso_utc(new_tp1.happened_at)}; image published, "
+                    "target banked and trade closed"
                 )
+                continue
 
             trade["last_checked_at"] = _iso_utc(scan_end)
             remaining.append(trade)
