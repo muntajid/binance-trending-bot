@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -32,6 +33,16 @@ class MarketDataError(Exception):
     """Raised when Binance data is unavailable or fails validation."""
 
 
+# 418/429 mean the IP is being throttled, not that the request was wrong.
+# GitHub runners share egress addresses with other workloads, so these are
+# common and transient: a single shot that gives up reads downstream as
+# "no market data" and silently produces an empty research snapshot (every
+# trend becomes "unavailable", so the direction check finds no consensus).
+_RETRYABLE_STATUS = frozenset({418, 429, 500, 502, 503, 504})
+_RETRY_ATTEMPTS = 4
+_RETRY_BASE_SECONDS = 1.5
+
+
 def _request_json(
     endpoint: str,
     params: dict[str, Any],
@@ -40,17 +51,51 @@ def _request_json(
 ) -> Any:
     url = f"{BASE_URL}{endpoint}"
 
-    try:
-        response = requests.get(url, params=params, timeout=TIMEOUT)
-        response.raise_for_status()
-        data = response.json()
-    except (requests.RequestException, ValueError) as exc:
-        raise MarketDataError(f"Binance request failed for {endpoint}: {exc}") from exc
+    last_error: Exception | None = None
+    for attempt in range(_RETRY_ATTEMPTS):
+        try:
+            response = requests.get(url, params=params, timeout=TIMEOUT)
+            if response.status_code in _RETRYABLE_STATUS and attempt < _RETRY_ATTEMPTS - 1:
+                # Honour Retry-After when Binance sends one, else back off.
+                delay = _RETRY_BASE_SECONDS * (2 ** attempt)
+                header = response.headers.get("Retry-After")
+                if header:
+                    try:
+                        delay = max(delay, min(float(header), 30.0))
+                    except (TypeError, ValueError):
+                        pass
+                print(
+                    f"[Market Data] HTTP {response.status_code} on {endpoint}; "
+                    f"retrying in {delay:.1f}s ({attempt + 1}/{_RETRY_ATTEMPTS})"
+                )
+                time.sleep(delay)
+                continue
+            response.raise_for_status()
+            data = response.json()
+            break
+        except (requests.RequestException, ValueError) as exc:
+            last_error = exc
+            if attempt < _RETRY_ATTEMPTS - 1 and _is_retryable_error(exc):
+                delay = _RETRY_BASE_SECONDS * (2 ** attempt)
+                time.sleep(delay)
+                continue
+            raise MarketDataError(f"Binance request failed for {endpoint}: {exc}") from exc
+    else:  # pragma: no cover - the loop always breaks or raises
+        raise MarketDataError(f"Binance request failed for {endpoint}: {last_error}")
 
     if not data and not allow_empty:
         raise MarketDataError("Binance returned empty data")
 
     return data
+
+
+def _is_retryable_error(exc: Exception) -> bool:
+    """True for timeouts/connection resets and throttling responses."""
+
+    status = getattr(getattr(exc, "response", None), "status_code", None)
+    if status in _RETRYABLE_STATUS:
+        return True
+    return isinstance(exc, (requests.Timeout, requests.ConnectionError))
 
 
 def _validate_interval(interval: str) -> str:

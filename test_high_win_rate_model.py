@@ -8,6 +8,7 @@ Every test here is offline: no network, no LLM, no state files.
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from bot import indicators, signal_generator as sg
 from bot.setup_analysis import analyze, realized_r, tp1_win, trade_features
@@ -239,3 +240,51 @@ class AnalysisToolTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SelectionAlignmentTests(unittest.TestCase):
+    """The scorer must not promote coins the setup gates will reject.
+
+    Run #754 selected the biggest movers in the pool (+52%, +22%, +49% ATR),
+    every one of them was rejected by the momentum/volatility gates, and the
+    scheduled slot published nothing. Selection has to agree with the gates.
+    """
+
+    def _pool(self):
+        return [
+            {"coin": "WILD", "change": 52.0, "volume": 9e7, "price": 1.0,
+             "high": 1.4, "low": 0.8, "open": 0.9},
+            {"coin": "CALM", "change": 6.0, "volume": 4e7, "price": 1.0,
+             "high": 1.05, "low": 0.98, "open": 0.99},
+        ]
+
+    def test_chase_filter_drops_coins_that_already_ran(self):
+        from bot import main_signal
+
+        cfg = main_signal.load_config()
+        ceiling = cfg["trading"]["max_entry_change_percent"]
+        with mock.patch.object(main_signal, "get_trending_coins", return_value=self._pool()), \
+             mock.patch.object(main_signal, "_read_json_list", return_value=[]), \
+             mock.patch.object(main_signal, "get_active_coins", return_value=set()), \
+             mock.patch.object(main_signal.trade_state, "in_cooldown", return_value=False):
+            selected, _pool, _threshold = main_signal.select_trending_coin(cfg)
+        self.assertEqual(selected["coin"], "CALM")
+        self.assertLessEqual(selected["change"], ceiling)
+
+    def test_weights_include_tradability_and_still_sum_to_one(self):
+        import json
+        from pathlib import Path
+
+        weights = json.loads(Path("bot/config.json").read_text())["trending"]["score_weights"]
+        self.assertIn("tradability", weights)
+        self.assertAlmostEqual(sum(weights.values()), 1.0, places=6)
+
+    def test_tradability_penalises_an_unusable_move(self):
+        from bot.signal_generator import score_trending_candidates
+
+        ranked = score_trending_candidates(
+            self._pool(), [], max_entry_change_percent=15.0
+        )
+        parts = {row["coin"]: row["score_parts"] for row in ranked}
+        self.assertEqual(parts["WILD"]["tradability"], 0.0)
+        self.assertEqual(parts["CALM"]["tradability"], 1.0)

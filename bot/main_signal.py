@@ -274,8 +274,15 @@ def select_trending_coin(
     strict_threshold = thresholds[0]
     score_weights = settings.get("trending", {}).get("score_weights")
     score_weights = score_weights if isinstance(score_weights, dict) else None
+    # The same momentum ceiling the setup gates enforce, applied up front.
+    try:
+        max_entry_change = float(
+            settings.get("trading", {}).get("max_entry_change_percent", 15.0)
+        )
+    except (TypeError, ValueError, OverflowError, AttributeError):
+        max_entry_change = 15.0
     errors: list[str] = []
-    blocked_active = blocked_cooldown = 0
+    blocked_active = blocked_cooldown = blocked_chase = 0
     fetched_pool = False
 
     for cooldown in cooldown_passes:
@@ -304,6 +311,17 @@ def select_trending_coin(
                 if trade_state.in_cooldown(posted_log, candidate, hours=cooldown, now=_utc_now()):
                     blocked_cooldown += 1
                     continue
+                # Hard alignment with the setup gates before any ranking or
+                # (expensive) research: a coin that already ran cannot produce
+                # a fast-target continuation, and scoring it first only spends
+                # the run's attempts on coins that are certain to be rejected.
+                try:
+                    move = float(coin_data.get("change", 0.0))
+                except (TypeError, ValueError, OverflowError):
+                    move = 0.0
+                if max_entry_change > 0 and move > max_entry_change:
+                    blocked_chase += 1
+                    continue
                 eligible.append(coin_data)
 
             if eligible:
@@ -316,6 +334,7 @@ def select_trending_coin(
                     posted_log,
                     now=_utc_now(),
                     weights=score_weights,
+                    max_entry_change_percent=max_entry_change,
                 )
                 selected = ranked[0]
                 print(
@@ -337,6 +356,7 @@ def select_trending_coin(
             errors.append(
                 f">={threshold}% ({cooldown:g}h cooldown): all {len(trending)} candidates "
                 "excluded, quality-rejected, already open or in cooldown"
+                + (f", {blocked_chase} already ran >{max_entry_change:g}%" if blocked_chase else "")
             )
 
     error_type = NoPostableSignal if fetched_pool else RuntimeError
@@ -344,6 +364,7 @@ def select_trending_coin(
         "No postable trending coin found. "
         + "; ".join(errors)
         + f" | blocked: {blocked_active} active, {blocked_cooldown} in cooldown"
+        + (f", {blocked_chase} already ran >{max_entry_change:g}% (chase filter)" if blocked_chase else "")
     )
 
 

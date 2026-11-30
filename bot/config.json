@@ -64,13 +64,14 @@
     "min_change_fallbacks": [],
     "comment": "Only candidates meeting min_change_percent are considered. An empty min_change_fallbacks means a quiet market produces no signal rather than relaxing into a weak mover. exclude_coins omits tokenized stocks and gold-linked markets from crypto setups.",
     "score_weights": {
-      "momentum": 0.35,
-      "volatility": 0.2,
-      "liquidity": 0.15,
-      "participation": 0.15,
-      "novelty": 0.15
+      "momentum": 0.28,
+      "volatility": 0.14,
+      "liquidity": 0.12,
+      "participation": 0.11,
+      "novelty": 0.1,
+      "tradability": 0.25
     },
-    "score_comment": "Composite topic score: 24h momentum, intraday range, quote volume, trade count (audience relevance) and a novelty bonus decaying over 7 days since the coin was last posted. Selection picks the highest-scoring unblocked candidate, not just the top gainer.",
+    "score_comment": "Composite topic score: 24h momentum, intraday range, quote volume, trade count, a novelty bonus decaying over 7 days, and tradability (1.0 when the move is small enough for the setup gates to accept, else 0). Tradability carries the largest single weight because scoring the biggest movers highest made the bot select coins its own volatility and momentum gates then rejected - a full run could burn every attempt and publish nothing.",
     "exclude_coins": [
       "PAXG",
       "XAUT",
@@ -99,14 +100,15 @@
     "max_tp1_percent": 1.2,
     "min_stop_atr_fraction": 0.65,
     "max_entry_change_percent": 15,
-    "max_candidate_attempts": 12,
+    "max_candidate_attempts": 6,
     "high_win_rate_comment": "Fitted on this repo's own 447-trade ledger (188 trades with a recorded 1H ATR). The old gates (TP1 >=0.6 ATR, 1:1 RR, no momentum cap) won 52.7% and hit TP2 only 26% of the time. The single strongest predictor was how far TP1 sat from entry in ATR: under 0.5 ATR won 74.1%, 0.5-1.0 ATR 48.4%, 1.0-1.5 ATR 38.5%. Not entering after the coin already ran also mattered a lot: <=15% on the day won 60.0% versus 44.7% for 20-40% and 40.0% for 40%+. Combining TP1<=0.5 ATR with <=15% momentum gives 80.0% (n=40). Requiring a stop at least 0.65 ATR wide lifts that to 87.5% (n=27), which is the geometry shipped here: target 0.5 ATR, stop 0.715 ATR, TP1 RR 0.61. TP1 is the exit, so the payoff covers the losses at that win rate.",
     "leverage_note": "TP1 is a fast target: with a stop as wide as 2.5 ATR and a target of 0.5 ATR, averaging down or adding size is never valid.",
     "min_adx": 20,
     "percent_cap_min_atr_fraction": 0.5,
     "min_adx_comment": "ADX below 20 is a ranging market where continuation setups fail; ADX 25+ with the opposite DI pair is a confirmed trend and no signal is taken against it. Missing ADX never blocks a signal.",
     "max_atr_percent": 4.0,
-    "max_atr_percent_comment": "Skips coins whose 1H ATR is more than this share of price. On the ledger the fitted target/stop shape won 88% when ATR was under 1.5% of price, 80% at 1.5-3%, and 67% above 3%: a fast 0.5-ATR target is a small picture move on a calm coin and a coin-flip on a violent one."
+    "max_atr_percent_comment": "Skips coins whose 1H ATR is more than this share of price. On the ledger the fitted target/stop shape won 88% when ATR was under 1.5% of price, 80% at 1.5-3%, and 67% above 3%: a fast 0.5-ATR target is a small picture move on a calm coin and a coin-flip on a violent one.",
+    "max_candidate_attempts_comment": "Each attempt costs a ~19-request research snapshot. 12 attempts meant up to ~228 requests per run with no 429 backoff, which on shared GitHub runner IPs produced empty research snapshots (every trend 'unavailable', so no direction consensus). 6 keeps a full rotation's worth of tries while staying well inside Binance weight limits; market_data now retries 418/429 with exponential backoff."
   },
   "content": {
     "hook_max_chars": 70,
