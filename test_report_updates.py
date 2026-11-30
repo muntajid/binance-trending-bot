@@ -254,6 +254,9 @@ class EditorialReportTests(unittest.TestCase):
             coin="BTTC", live_price=0.00000036, change=6, trending_bonus="BTC", model="offline",
             research={"timeframe_trends": {"1h": "bullish", "4h": "bullish"},
                       "indicators_1h": {"atr": 0.00000002, "rsi": 58, "vwap": 0.00000035}},
+            # One ATR is 5.6% of price, far above the volatility gate, so this
+            # exercises rounding rather than the volatility filter.
+            trading_config={"max_atr_percent": 0},
         )
         self.assertLess(text_signal["sl"], 0.00000036)
         self.assertGreater(text_signal["tp1"], 0.00000036)

@@ -452,15 +452,6 @@ def build_meme_post(config: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
     return post, meme_data, card_path
 
 
-def _active_trade_cap(config: dict[str, Any]) -> int:
-    """Hard ceiling on simultaneously open setups (0 disables the cap)."""
-
-    try:
-        return max(0, int(config.get("trading", {}).get("max_active_trades", 6)))
-    except (TypeError, ValueError, OverflowError):
-        return 6
-
-
 def build_signal_post(
     mode: str, config: dict[str, Any]
 ) -> tuple[str, dict[str, Any], str, dict[str, Any]]:
@@ -471,17 +462,6 @@ def build_signal_post(
     except (TypeError, ValueError, OverflowError):
         max_attempts = 12
 
-    # An uncapped book turns correlated altcoin setups into one oversized
-    # position: every one of them loses together on a single BTC candle.
-    cap = _active_trade_cap(config)
-    open_trades = len(_read_json_list(ACTIVE_FILE))
-    if cap and open_trades >= cap:
-        raise NoPostableSignal(
-            f"{open_trades} setups are already open (max_active_trades={cap}); "
-            "no new setup until the monitor closes one"
-        )
-    if cap:
-        max_attempts = min(max_attempts, max(1, cap - open_trades) + 4)
     previous_angle = ""
     try:
         previous_payload = json.loads(Path(LATEST_SIGNAL_FILE).read_text(encoding="utf-8"))

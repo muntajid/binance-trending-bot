@@ -230,8 +230,9 @@ class AnalysisToolTests(unittest.TestCase):
         report = analyze(trades, partial=1.0)
         self.assertEqual(report["analyzed"], 3)
         self.assertEqual(report["baseline"]["n"], 3)
-        self.assertIn("shipped gates (TP1 0.2-0.5 ATR, <=15% change)", report["gates"])
-        shipped = report["gates"]["shipped gates (TP1 0.2-0.5 ATR, <=15% change)"]
+        shipped_key = next(key for key in report["gates"] if key.startswith("shipped gates"))
+        self.assertIn("<=15%", shipped_key)
+        shipped = report["gates"][shipped_key]
         self.assertEqual(shipped["n"], 2)
         self.assertEqual(shipped["win_tp1_pct"], 50.0)
 

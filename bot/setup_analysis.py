@@ -159,8 +159,14 @@ def summarize(rows: list[tuple[dict[str, Any], dict[str, float]]], partial: floa
 
 GATE_PRESETS: dict[str, Callable[[dict[str, float]], bool]] = {
     "old gates (TP1 >= 0.6 ATR, 1:1 RR)": lambda f: f["tp1_atr"] >= 0.6 and f["rr1"] >= 1.0,
-    "shipped gates (TP1 0.2-0.5 ATR, <=15% change)": lambda f: (
-        f["tp1_atr"] <= 0.5 and f["change"] <= 15.0 and f["stop_atr"] >= 0.75
+    "shipped gates (TP1<=0.5 ATR, <=15%, stop>=0.65, ATR<=4%)": lambda f: (
+        f["tp1_atr"] <= 0.5
+        and f["change"] <= 15.0
+        and f["stop_atr"] >= 0.65
+        and f["atr_pct"] <= 4.0
+    ),
+    "shipped minus stop floor": lambda f: (
+        f["tp1_atr"] <= 0.5 and f["change"] <= 15.0 and f["atr_pct"] <= 4.0
     ),
     "strictest (TP1 <= 0.5 ATR, <=1.2%, <=15%)": lambda f: (
         f["tp1_atr"] <= 0.5 and f["tp1_pct"] <= 1.2 and f["change"] <= 15.0
@@ -181,9 +187,17 @@ def analyze(closed: list[dict[str, Any]], partial: float = 1.0) -> dict[str, Any
     by_tp1_atr: dict[str, list] = defaultdict(list)
     by_change: dict[str, list] = defaultdict(list)
     by_stop_atr: dict[str, list] = defaultdict(list)
+    by_volatility: dict[str, list] = defaultdict(list)
     for row in analyzed:
         by_tp1_atr[_bucket(row[1]["tp1_atr"], BUCKETS)].append(row)
         by_change[_bucket(row[1]["change"], CHANGE_BUCKETS)].append(row)
+        by_volatility[
+            "ATR < 1.5% of price"
+            if row[1]["atr_pct"] < 1.5
+            else "ATR 1.5-3%"
+            if row[1]["atr_pct"] < 3.0
+            else "ATR >= 3%"
+        ].append(row)
         by_stop_atr[
             "stop < 0.75 ATR"
             if row[1]["stop_atr"] < 0.75
@@ -213,6 +227,9 @@ def analyze(closed: list[dict[str, Any]], partial: float = 1.0) -> dict[str, Any
         },
         "by_stop_atr": {
             label: summarize(rows, partial) for label, rows in by_stop_atr.items()
+        },
+        "by_volatility": {
+            label: summarize(rows, partial) for label, rows in by_volatility.items()
         },
         "gates": gates,
         "partial": partial,
@@ -282,6 +299,7 @@ def main() -> None:
         _print_table("Win rate by TP1 distance (ATR)", report["by_tp1_atr"])
         _print_table("Win rate by 24h change at entry", report["by_change"])
         _print_table("Win rate by stop distance (ATR)", report["by_stop_atr"])
+        _print_table("Win rate by volatility regime", report["by_volatility"])
 
     _print_table("Gate comparison", report["gates"])
     print(

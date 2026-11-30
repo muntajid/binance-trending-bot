@@ -542,6 +542,11 @@ def _trading_quality_settings(overrides: dict[str, Any] | None = None) -> dict[s
             "max_entry_change_percent", 15.0, minimum=0.0
         ),
         "min_adx": number("min_adx", 20.0, minimum=0.0),
+        # Caps how violent the coin's 1H range may be. The measured edge is
+        # strongest in calm markets (TP1<=0.5 ATR won 88% when ATR < 1.5% of
+        # price, 80% at 1.5-3%, 67% above 3%), so very volatile movers are
+        # skipped rather than traded with the same targets.
+        "max_atr_percent": number("max_atr_percent", 4.0, minimum=0.0),
         # The percent cap only applies when at least one ATR fits inside it.
         # On a sub-cent token one ATR can be several percent, and no scalp
         # target could ever satisfy both rules; there the ATR window governs.
@@ -644,6 +649,14 @@ def _level_quality_failures(
             f"stop distance {stop_atr_distance:.2f} ATR < "
             f"{thresholds['min_stop_atr_fraction']:.2f} ATR"
         )
+    max_atr_percent = thresholds.get("max_atr_percent", 0.0)
+    if max_atr_percent > 0 and entry > 0:
+        atr_percent = atr / entry * 100.0
+        if atr_percent - 1e-9 > max_atr_percent:
+            failures.append(
+                f"1H ATR {atr_percent:.2f}% of price > {max_atr_percent:.2f}% "
+                "(too volatile for a fast first target)"
+            )
     if enforce_entry_filters and change is not None:
         try:
             change_value = float(change)
@@ -697,6 +710,38 @@ def _trend_strength_failures(
                 "no SHORT against a confirmed trend"
             )
     return failures
+
+
+def cheap_setup_failures(
+    research: dict[str, Any] | None,
+    thresholds: dict[str, float],
+) -> list[str]:
+    """Reject a candidate from candle data alone, before any LLM call.
+
+    Building the research snapshot costs ~15 Binance requests and the model
+    call costs a completion, so a candidate that can never pass the final
+    gates should be dropped first. Only the *unrepairable* constraints are
+    checked here - volatility, and the presence of an ATR to size levels
+    with. The level's own geometry is decided later, where the model's
+    answer can still be repaired.
+    """
+
+    atr = _research_float(_nested_dict(research, "indicators_1h", "atr"), 0.0)
+    if atr <= 0:
+        return ["verified 1H ATR is unavailable"]
+    price = _research_float(_nested_dict(research, "indicators_1h", "close"), 0.0)
+    if price <= 0:
+        ticker_price = _research_float(_nested_dict(research, "ticker", "price"), 0.0)
+        price = ticker_price
+    max_atr_percent = thresholds.get("max_atr_percent", 0.0)
+    if price > 0 and max_atr_percent > 0:
+        atr_percent = atr / price * 100.0
+        if atr_percent - 1e-9 > max_atr_percent:
+            return [
+                f"1H ATR {atr_percent:.2f}% of price > {max_atr_percent:.2f}% "
+                "(too volatile for a fast first target)"
+            ]
+    return []
 
 
 def _nested_dict(value: Any, *keys: str) -> Any:
@@ -1383,6 +1428,15 @@ def generate_signal_with_groq(
     atr = _research_float(_nested_dict(institutional_research, "indicators_1h", "atr"))
     if atr <= 0:
         raise SignalQualityError(f"Verified 1H ATR is unavailable for {coin}")
+    # Drop hopeless candidates here: a rejected coin must not burn a model
+    # completion, and the caller moves on to the next one anyway.
+    early_failures = cheap_setup_failures(
+        institutional_research, _trading_quality_settings()
+    )
+    if early_failures:
+        raise SignalQualityError(
+            f"{coin} cannot form a fast-target setup: " + "; ".join(early_failures)
+        )
     research_json = json.dumps(
         institutional_research,
         ensure_ascii=False,

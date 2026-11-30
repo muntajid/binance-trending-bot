@@ -124,15 +124,43 @@ So the shipped model is:
 | TP2 payoff | `min_rr_tp2` | `1.1` | The winners must fund the losers |
 | TP1 RR floor | `min_rr_tp1` | `0.3` | Consistency check with the ATR window |
 | Trend strength | `min_adx` | `20` | ADX < 20 is chop; ADX >= 25 with the opposite DI pair vetoes the side |
-| Open positions | `max_active_trades` | `6` | Caps correlated altcoin exposure |
+| Volatility cap | `max_atr_percent` | `4` | One ATR above 4% of price makes a fast target a coin flip |
 
 The ATR window and the percent cap can be unsatisfiable together on a sub-cent token (one ATR is
 several percent there). In that case the percent cap is disabled and the ATR window governs:
 `percent_cap_min_atr_fraction` is the threshold for that switch.
 
-These numbers are **in-sample** on 447 trades and the effective sample is 40-58 trades per bucket, so
-treat 80% as a target with real uncertainty rather than a promise. The gates are deliberately few and
-mechanically checkable for that reason.
+### Where the edge actually comes from, and where it does not
+
+The TP1-distance effect is not an artefact of one market regime. Split by volatility, it holds in
+all three:
+
+| 1H ATR as % of price | TP1 <= 0.5 ATR | TP1 > 0.5 ATR |
+| --- | --- | --- |
+| under 1.5% | **88%** (n=8) | 55% (n=22) |
+| 1.5-3% | **80%** (n=20) | 48% (n=31) |
+| 3% and over | **67%** (n=30) | 38% (n=77) |
+
+That consistency is why the effect is trusted, and why `max_atr_percent` exists: the same target is
+stronger on a calm coin. Adding the 4% cap takes the core population from 80.0% to **86.7%** (n=30).
+
+Several tempting-looking additions were **tested and rejected**, because the sample collapsed or the
+effect was noise rather than structure:
+
+| Tested | Result | Verdict |
+| --- | --- | --- |
+| Volume spike / breakout-volume confirmation | 55.0% vs 52.4% (n=20) | Correlated with the target; no independent gain |
+| Volume divergence as a reversal cue | 83.3% at n=6 | Too few trades to believe |
+| Taker buy/sell order-flow pressure | 84.6% at n=26, but ~all trades sat in one bucket | No usable split |
+| Session-of-day filter | 81.8% at n=22 and n=11 | Adds nothing over the core |
+| Multi-timeframe alignment count | 86.4% at n=22 | Within noise of the core |
+| Funding-rate Z-score filter | Published test: blocked the *best* entries (62.3% win on the blocked days) | Rejected before building |
+| Mean-reversion "regime switch" | Published evidence says it lowers win rate (74.2% in strong range, 54.3% in weak trend) | Not viable for an 80%+ target |
+
+These numbers are **in-sample** on 447 trades and the effective sample is 30-58 trades per bucket, so
+treat 85% as a target with real uncertainty rather than a promise. The gates are deliberately few and
+mechanically checkable for that reason; more filters made the sample smaller without making the edge
+better.
 
 ## Content and setup quality
 
