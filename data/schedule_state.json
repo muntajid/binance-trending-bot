@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "day_utc": "2026-11-29",
+  "day_utc": "2026-11-30",
   "rotation_started_utc": "2026-11-29T01:25:41.104897+00:00",
   "pending": [],
   "in_flight": null,
@@ -2669,18 +2669,32 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. ROBO: No rule-based direction consensus for ROBO: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | MMT: No rule-based direction consensus for MMT: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown | blocked: 0 active, 0 in cooldown"
+    },
+    {
+      "slot": 90,
+      "type": "scorecard",
+      "name": "Weekly Verified Setup Scorecard (extra)",
+      "forced": true,
+      "published_utc": "2026-11-30T00:22:25.907511+00:00",
+      "day_utc": "2026-11-30",
+      "run_id": "46328452018",
+      "rotation": 19,
+      "mode": "text",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 18,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-29T22:46:14.979984+00:00",
+  "updated_utc": "2026-11-30T00:22:25.907535+00:00",
   "previous_day": {
-    "day_utc": "2026-11-28",
-    "published": 6,
-    "skipped": 0,
+    "day_utc": "2026-11-29",
+    "published": 5,
+    "skipped": 1,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 4,
+      "explained_setup": 3,
       "meme_community": 1
     },
     "unpublished": []
