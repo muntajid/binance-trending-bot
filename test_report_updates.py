@@ -169,9 +169,27 @@ class DraftQualityTests(unittest.TestCase):
         snapshot = research()
         snapshot["timeframe_trends"]["4h"] = "bearish"
         self.assertIsNone(sg.rule_based_direction(100, snapshot)[0])
+        # A fully neutral/quiet read still cannot produce a side.
         snapshot = research()
         snapshot["timeframe_trends"] = {"1h": "neutral", "4h": "neutral"}
+        snapshot["indicators_1h"]["rsi"] = 50
+        snapshot["indicators_1h"]["vwap"] = 100
         self.assertIsNone(sg.rule_based_direction(100, snapshot)[0])
+
+    def test_the_755_false_negative_now_passes(self):
+        # Run #755 rejected this exact shape for every candidate:
+        # {'1h_trend': 1, '4h_trend': 0, 'rsi': 1, 'vwap_side': 1}
+        snapshot = research()
+        snapshot["timeframe_trends"]["4h"] = "sideways"
+        side, votes = sg.rule_based_direction(100, snapshot)
+        self.assertEqual(side, "LONG", votes)
+        self.assertEqual(sg._min_direction_votes(), 2)
+
+    def test_requiring_four_votes_still_vetoes_a_two_of_four_read(self):
+        # The knob must actually bind when raised.
+        snapshot = research()
+        snapshot["timeframe_trends"]["4h"] = "sideways"
+        self.assertIsNone(sg.rule_based_direction(100, snapshot, min_votes=4)[0])
 
     def test_rounding_is_rechecked_before_a_signal_is_accepted(self):
         # Below the market-sane precision, distinct model levels become equal.
