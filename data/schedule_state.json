@@ -3,7 +3,6 @@
   "day_utc": "2026-11-30",
   "rotation_started_utc": "2026-11-30T03:00:43.170647+00:00",
   "pending": [
-    2,
     3,
     4,
     5
@@ -2716,11 +2715,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "MARSCOIN"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-11-30T11:11:49.745594+00:00",
+      "day_utc": "2026-11-30",
+      "run_id": "46406800683",
+      "rotation": 20,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "HYPE"
     }
   ],
   "rotations": 19,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-30T07:06:22.178966+00:00",
+  "updated_utc": "2026-11-30T11:11:49.745618+00:00",
   "previous_day": {
     "day_utc": "2026-11-29",
     "published": 5,
