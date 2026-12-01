@@ -3,7 +3,6 @@
   "day_utc": "2026-12-01",
   "rotation_started_utc": "2026-12-01T03:45:43.935000+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
@@ -2858,11 +2857,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-01T21:07:12.470054+00:00",
+      "day_utc": "2026-12-01",
+      "run_id": "46744954218",
+      "rotation": 21,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "PUMP"
     }
   ],
   "rotations": 20,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-01T16:35:54.418402+00:00",
+  "updated_utc": "2026-12-01T21:07:12.470076+00:00",
   "previous_day": {
     "day_utc": "2026-11-30",
     "published": 7,
