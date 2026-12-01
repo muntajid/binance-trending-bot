@@ -3,7 +3,6 @@
   "day_utc": "2026-12-01",
   "rotation_started_utc": "2026-12-01T03:45:43.935000+00:00",
   "pending": [
-    3,
     4,
     5
   ],
@@ -2845,11 +2844,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "TRUMP"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-01T16:35:54.418382+00:00",
+      "day_utc": "2026-12-01",
+      "run_id": "46692998991",
+      "rotation": 21,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 20,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-01T12:32:15.140346+00:00",
+  "updated_utc": "2026-12-01T16:35:54.418402+00:00",
   "previous_day": {
     "day_utc": "2026-11-30",
     "published": 7,
