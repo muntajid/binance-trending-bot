@@ -1,8 +1,14 @@
 {
   "version": 1,
-  "day_utc": "2026-11-30",
-  "rotation_started_utc": "2026-11-30T03:00:43.170647+00:00",
-  "pending": [],
+  "day_utc": "2026-12-01",
+  "rotation_started_utc": "2026-12-01T03:45:43.935000+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
     {
@@ -2799,31 +2805,46 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ZEC"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-01T03:46:04.014998+00:00",
+      "day_utc": "2026-12-01",
+      "run_id": "46570822207",
+      "rotation": 21,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 19,
+  "rotations": 20,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-11-30T23:46:25.680793+00:00",
+  "updated_utc": "2026-12-01T03:46:04.015019+00:00",
   "previous_day": {
-    "day_utc": "2026-11-29",
-    "published": 5,
-    "skipped": 1,
+    "day_utc": "2026-11-30",
+    "published": 7,
+    "skipped": 2,
     "by_type": {
+      "scorecard": 1,
       "market_overview": 1,
-      "explained_setup": 3,
+      "explained_setup": 4,
       "meme_community": 1
     },
     "unpublished": []
   },
   "previous_rotation": {
-    "rotation": 19,
-    "started_utc": "2026-11-29T01:25:41.104897+00:00",
-    "extras": 1,
-    "published": 5,
-    "skipped": 1,
+    "rotation": 20,
+    "started_utc": "2026-11-30T03:00:43.170647+00:00",
+    "extras": 2,
+    "published": 6,
+    "skipped": 0,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 3,
+      "explained_setup": 4,
       "meme_community": 1
     },
     "unpublished": []
