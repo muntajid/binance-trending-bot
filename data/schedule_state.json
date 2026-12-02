@@ -1,8 +1,14 @@
 {
   "version": 1,
   "day_utc": "2026-12-02",
-  "rotation_started_utc": "2026-12-01T03:45:43.935000+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-02T06:05:46.324230+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
     {
@@ -2883,11 +2889,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "NBISB"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-02T06:06:06.882446+00:00",
+      "day_utc": "2026-12-02",
+      "run_id": "46821918870",
+      "rotation": 22,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 20,
+  "rotations": 21,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-02T01:42:11.502535+00:00",
+  "updated_utc": "2026-12-02T06:06:06.882470+00:00",
   "previous_day": {
     "day_utc": "2026-12-01",
     "published": 5,
@@ -2902,9 +2922,9 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 20,
-    "started_utc": "2026-11-30T03:00:43.170647+00:00",
-    "extras": 2,
+    "rotation": 21,
+    "started_utc": "2026-12-01T03:45:43.935000+00:00",
+    "extras": 0,
     "published": 6,
     "skipped": 0,
     "by_type": {
