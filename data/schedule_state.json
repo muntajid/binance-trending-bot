@@ -1,10 +1,8 @@
 {
   "version": 1,
-  "day_utc": "2026-12-01",
+  "day_utc": "2026-12-02",
   "rotation_started_utc": "2026-12-01T03:45:43.935000+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
     {
@@ -2871,22 +2869,37 @@
       "attempts": 1,
       "degraded": false,
       "coin": "PUMP"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-02T01:42:11.502514+00:00",
+      "day_utc": "2026-12-02",
+      "run_id": "46789075317",
+      "rotation": 21,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "NBISB"
     }
   ],
   "rotations": 20,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-01T21:07:12.470076+00:00",
+  "updated_utc": "2026-12-02T01:42:11.502535+00:00",
   "previous_day": {
-    "day_utc": "2026-11-30",
-    "published": 7,
-    "skipped": 2,
+    "day_utc": "2026-12-01",
+    "published": 5,
+    "skipped": 0,
     "by_type": {
-      "scorecard": 1,
       "market_overview": 1,
-      "explained_setup": 4,
+      "explained_setup": 3,
       "meme_community": 1
     },
-    "unpublished": []
+    "unpublished": [
+      5
+    ]
   },
   "previous_rotation": {
     "rotation": 20,
