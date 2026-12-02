@@ -3,7 +3,6 @@
   "day_utc": "2026-12-02",
   "rotation_started_utc": "2026-12-02T06:05:46.324230+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
@@ -2946,11 +2945,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "started_utc": "2026-12-02T23:30:52.752382+00:00",
+      "run_id": "46995223248",
+      "rotation": 22,
+      "published_utc": null,
+      "resolved_utc": "2026-12-02T23:31:34.128880+00:00",
+      "day_utc": "2026-12-02",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. SAHARA: SAHARA cannot form a fast-target setup: 1H ATR 6.22% of price > 4.00% (too volatile for a fast first target) | RARE: RARE cannot form a fast-target setup: 1H ATR 4.79% of price > 4.00% (too volatile for a fast first target) | MON: MON cannot form a fast-target setup: 1H ATR 4.35% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 0 in cooldown, 2 already ran >15% (chase filter)"
     }
   ],
   "rotations": 21,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-02T19:01:00.065591+00:00",
+  "updated_utc": "2026-12-02T23:31:34.128908+00:00",
   "previous_day": {
     "day_utc": "2026-12-01",
     "published": 5,
