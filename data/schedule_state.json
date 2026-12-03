@@ -3,7 +3,6 @@
   "day_utc": "2026-12-03",
   "rotation_started_utc": "2026-12-03T07:51:04.744810+00:00",
   "pending": [
-    3,
     4,
     5
   ],
@@ -3023,11 +3022,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "MUB"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-03T20:25:57.435331+00:00",
+      "day_utc": "2026-12-03",
+      "run_id": "47195758741",
+      "rotation": 23,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 22,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-03T16:12:20.433926+00:00",
+  "updated_utc": "2026-12-03T20:25:57.435356+00:00",
   "previous_day": {
     "day_utc": "2026-12-02",
     "published": 3,
