@@ -1,10 +1,8 @@
 {
   "version": 1,
-  "day_utc": "2026-12-02",
+  "day_utc": "2026-12-03",
   "rotation_started_utc": "2026-12-02T06:05:46.324230+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
     {
@@ -2961,18 +2959,32 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. SAHARA: SAHARA cannot form a fast-target setup: 1H ATR 6.22% of price > 4.00% (too volatile for a fast first target) | RARE: RARE cannot form a fast-target setup: 1H ATR 4.79% of price > 4.00% (too volatile for a fast first target) | MON: MON cannot form a fast-target setup: 1H ATR 4.35% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 0 in cooldown, 2 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-03T03:41:42.048504+00:00",
+      "day_utc": "2026-12-03",
+      "run_id": "47029431349",
+      "rotation": 22,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ANTB"
     }
   ],
   "rotations": 21,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-02T23:31:34.128908+00:00",
+  "updated_utc": "2026-12-03T03:41:42.048525+00:00",
   "previous_day": {
-    "day_utc": "2026-12-01",
-    "published": 5,
-    "skipped": 0,
+    "day_utc": "2026-12-02",
+    "published": 3,
+    "skipped": 3,
     "by_type": {
+      "explained_setup": 1,
       "market_overview": 1,
-      "explained_setup": 3,
       "meme_community": 1
     },
     "unpublished": [
