@@ -1,15 +1,23 @@
 {
-  "slot": 5,
-  "type": "explained_setup",
-  "name": "Setup 4",
+  "slot": 0,
+  "type": "market_overview",
+  "name": "BTC outlook",
   "forced": false,
-  "published_utc": "2026-12-03T03:41:42.048504+00:00",
+  "started_utc": "2026-12-03T07:51:04.747157+00:00",
+  "run_id": "47061246123",
+  "rotation": 23,
+  "published_utc": null,
+  "resolved_utc": "2026-12-03T07:51:37.182249+00:00",
   "day_utc": "2026-12-03",
-  "run_id": "47029431349",
-  "rotation": 22,
-  "mode": "image",
-  "attempts": 1,
+  "mode": "skipped",
+  "attempts": 0,
   "degraded": false,
-  "coin": "ANTB",
-  "pending_after": []
+  "note": "Editorial quality checks failed after 3 drafts: Hook quotes '6.54' which is absent from the verified payload",
+  "pending_after": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
 }

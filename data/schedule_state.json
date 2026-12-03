@@ -1,8 +1,14 @@
 {
   "version": 1,
   "day_utc": "2026-12-03",
-  "rotation_started_utc": "2026-12-02T06:05:46.324230+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-03T07:51:04.744810+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
     {
@@ -2973,11 +2979,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ANTB"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "started_utc": "2026-12-03T07:51:04.747157+00:00",
+      "run_id": "47061246123",
+      "rotation": 23,
+      "published_utc": null,
+      "resolved_utc": "2026-12-03T07:51:37.182249+00:00",
+      "day_utc": "2026-12-03",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "Editorial quality checks failed after 3 drafts: Hook quotes '6.54' which is absent from the verified payload"
     }
   ],
-  "rotations": 21,
+  "rotations": 22,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-03T03:41:42.048525+00:00",
+  "updated_utc": "2026-12-03T07:51:37.182268+00:00",
   "previous_day": {
     "day_utc": "2026-12-02",
     "published": 3,
@@ -2992,15 +3014,15 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 21,
-    "started_utc": "2026-12-01T03:45:43.935000+00:00",
+    "rotation": 22,
+    "started_utc": "2026-12-02T06:05:46.324230+00:00",
     "extras": 0,
-    "published": 6,
-    "skipped": 0,
+    "published": 3,
+    "skipped": 3,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 4,
-      "meme_community": 1
+      "meme_community": 1,
+      "explained_setup": 1
     },
     "unpublished": []
   },
