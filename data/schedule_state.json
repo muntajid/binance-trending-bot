@@ -1,9 +1,8 @@
 {
   "version": 1,
-  "day_utc": "2026-12-03",
+  "day_utc": "2026-12-04",
   "rotation_started_utc": "2026-12-03T07:51:04.744810+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
@@ -3036,21 +3035,35 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-04T00:47:21.221669+00:00",
+      "day_utc": "2026-12-04",
+      "run_id": "47238432614",
+      "rotation": 23,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "SKHYB"
     }
   ],
   "rotations": 22,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-03T20:25:57.435356+00:00",
+  "updated_utc": "2026-12-04T00:47:21.221692+00:00",
   "previous_day": {
-    "day_utc": "2026-12-02",
+    "day_utc": "2026-12-03",
     "published": 3,
-    "skipped": 3,
+    "skipped": 2,
     "by_type": {
-      "explained_setup": 1,
-      "market_overview": 1,
+      "explained_setup": 2,
       "meme_community": 1
     },
     "unpublished": [
+      4,
       5
     ]
   },
