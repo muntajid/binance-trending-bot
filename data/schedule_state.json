@@ -3,7 +3,6 @@
   "day_utc": "2026-12-04",
   "rotation_started_utc": "2026-12-04T09:20:48.826978+00:00",
   "pending": [
-    2,
     3,
     4,
     5
@@ -3098,11 +3097,27 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. HYPE: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: trend-strength filter rejected the setup: ADX 12.9 < 20.0 (ranging/choppy market) | openai/gpt-oss-20b: setup failed the high-win-rate level gates after deterministic derivation: TP1 distance 0.50 ATR > 0.50 ATR | SUI: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: trend-strength filter rejected the setup: ADX 14.4 < 20.0 (ranging/choppy market) | openai/gpt-oss-20b: setup failed the high-win-rate level gates after deterministic derivation: TP1 distance 0.50 ATR > 0.50 ATR | ARB: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: trend-strength filter rejected the setup: ADX 15.2 < 20.0 (ranging/choppy market) | openai/gpt-oss-20b: trend-strength filter rejected the setup: ADX 15.2 < 20.0 (ranging/choppy market) | ZAMA: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: trend-strength filter rejected the setup: ADX 17.2 < 20.0 (ranging/choppy market) | openai/gpt-oss-20b: trend-strength filter rejected the setup: ADX 17.2 < 20.0 (ranging/choppy market) | TRUMP: No rule-based direction consensus for TRUMP: {'1h_trend': 0, '4h_trend': 0, 'rsi': 0, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=51.020408163265316 vwap=0.8466250778061096 price=0.819 min_votes=2 | NBISB: No rule-based direction consensus for NBISB: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': 1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=31.84986595174263 vwap=100.80665546893806 price=108.25 min_votes=2"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "started_utc": "2026-12-04T18:05:53.101908+00:00",
+      "run_id": "47393965984",
+      "rotation": 24,
+      "published_utc": null,
+      "resolved_utc": "2026-12-04T18:06:07.363754+00:00",
+      "day_utc": "2026-12-04",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. MMT: No rule-based direction consensus for MMT: {'1h_trend': 1, '4h_trend': 0, 'rsi': 0, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='sideways' rsi=54.6448087431694 vwap=0.11552664618690985 price=0.1111 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown | blocked: 0 active, 1 in cooldown"
     }
   ],
   "rotations": 23,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-04T13:43:24.982891+00:00",
+  "updated_utc": "2026-12-04T18:06:07.363777+00:00",
   "previous_day": {
     "day_utc": "2026-12-03",
     "published": 3,
