@@ -2,9 +2,7 @@
   "version": 1,
   "day_utc": "2026-12-04",
   "rotation_started_utc": "2026-12-03T07:51:04.744810+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
     {
@@ -3049,11 +3047,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "SKHYB"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-04T05:16:12.532390+00:00",
+      "day_utc": "2026-12-04",
+      "run_id": "47272504515",
+      "rotation": 23,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "INIT"
     }
   ],
   "rotations": 22,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-04T00:47:21.221692+00:00",
+  "updated_utc": "2026-12-04T05:16:12.532411+00:00",
   "previous_day": {
     "day_utc": "2026-12-03",
     "published": 3,
