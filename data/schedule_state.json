@@ -3,7 +3,6 @@
   "day_utc": "2026-12-04",
   "rotation_started_utc": "2026-12-04T09:20:48.826978+00:00",
   "pending": [
-    3,
     4,
     5
   ],
@@ -3113,11 +3112,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. MMT: No rule-based direction consensus for MMT: {'1h_trend': 1, '4h_trend': 0, 'rsi': 0, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='sideways' rsi=54.6448087431694 vwap=0.11552664618690985 price=0.1111 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown | blocked: 0 active, 1 in cooldown"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-04T22:06:14.165798+00:00",
+      "day_utc": "2026-12-04",
+      "run_id": "47434833278",
+      "rotation": 24,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 23,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-04T18:06:07.363777+00:00",
+  "updated_utc": "2026-12-04T22:06:14.165820+00:00",
   "previous_day": {
     "day_utc": "2026-12-03",
     "published": 3,
