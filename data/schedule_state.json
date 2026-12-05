@@ -3,7 +3,6 @@
   "day_utc": "2026-12-05",
   "rotation_started_utc": "2026-12-04T09:20:48.826978+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
@@ -3126,11 +3125,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "started_utc": "2026-12-05T02:15:57.354557+00:00",
+      "run_id": "47466409449",
+      "rotation": 24,
+      "published_utc": null,
+      "resolved_utc": "2026-12-05T02:16:20.951329+00:00",
+      "day_utc": "2026-12-05",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. STRK: No rule-based direction consensus for STRK: {'1h_trend': -1, '4h_trend': 0, 'rsi': 0, 'vwap_side': 1} | inputs: 1h_trend='downtrend' 4h_trend='sideways' rsi=53.368263473053894 vwap=0.03365830951742831 price=0.03587 min_votes=2 | PARTI: PARTI cannot form a fast-target setup: 1H ATR 7.45% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 3 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 0 in cooldown, 2 already ran >15% (chase filter)"
     }
   ],
   "rotations": 23,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-05T01:30:34.511983+00:00",
+  "updated_utc": "2026-12-05T02:16:20.951352+00:00",
   "previous_day": {
     "day_utc": "2026-12-04",
     "published": 3,
