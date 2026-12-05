@@ -3,7 +3,6 @@
   "day_utc": "2026-12-05",
   "rotation_started_utc": "2026-12-05T10:45:48.409917+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -3173,11 +3172,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "started_utc": "2026-12-05T14:50:44.942550+00:00",
+      "run_id": "47532765344",
+      "rotation": 25,
+      "published_utc": null,
+      "resolved_utc": "2026-12-05T14:51:19.332079+00:00",
+      "day_utc": "2026-12-05",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. ALGO: No rule-based direction consensus for ALGO: {'1h_trend': 0, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='downtrend' rsi=67.75700934579439 vwap=0.09858080410906114 price=0.1141 min_votes=2 | 币安人生: No rule-based direction consensus for 币安人生: {'1h_trend': 0, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='downtrend' rsi=70.06028131279302 vwap=0.44820324690036484 price=0.4783 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 4 already ran >15% | blocked: 1 active, 0 in cooldown, 4 already ran >15% (chase filter)"
     }
   ],
   "rotations": 24,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-05T10:46:19.168905+00:00",
+  "updated_utc": "2026-12-05T14:51:19.332103+00:00",
   "previous_day": {
     "day_utc": "2026-12-04",
     "published": 3,
