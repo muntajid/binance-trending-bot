@@ -3,7 +3,6 @@
   "day_utc": "2026-12-06",
   "rotation_started_utc": "2026-12-05T10:45:48.409917+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
@@ -3216,11 +3215,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-06T04:11:16.928698+00:00",
+      "day_utc": "2026-12-06",
+      "run_id": "47606874108",
+      "rotation": 25,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "HBAR"
     }
   ],
   "rotations": 24,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-06T01:27:57.921529+00:00",
+  "updated_utc": "2026-12-06T04:11:16.928724+00:00",
   "previous_day": {
     "day_utc": "2026-12-05",
     "published": 3,
