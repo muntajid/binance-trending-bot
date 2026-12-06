@@ -3,7 +3,6 @@
   "day_utc": "2026-12-06",
   "rotation_started_utc": "2026-12-06T12:15:48.040551+00:00",
   "pending": [
-    2,
     3,
     4,
     5
@@ -3274,11 +3273,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "BNB"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-12-06T21:01:52.286742+00:00",
+      "day_utc": "2026-12-06",
+      "run_id": "47701116038",
+      "rotation": 26,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "SOL"
     }
   ],
   "rotations": 25,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-06T16:31:46.172543+00:00",
+  "updated_utc": "2026-12-06T21:01:52.286769+00:00",
   "previous_day": {
     "day_utc": "2026-12-05",
     "published": 3,
