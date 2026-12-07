@@ -2,9 +2,7 @@
   "version": 1,
   "day_utc": "2026-12-07",
   "rotation_started_utc": "2026-12-06T12:15:48.040551+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
     {
@@ -3313,11 +3311,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "BTC"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-07T09:36:16.942026+00:00",
+      "day_utc": "2026-12-07",
+      "run_id": "47791500532",
+      "rotation": 26,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ETH"
     }
   ],
   "rotations": 25,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-07T05:21:18.828803+00:00",
+  "updated_utc": "2026-12-07T09:36:16.942051+00:00",
   "previous_day": {
     "day_utc": "2026-12-06",
     "published": 5,
