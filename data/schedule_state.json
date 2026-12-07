@@ -1,8 +1,14 @@
 {
   "version": 1,
   "day_utc": "2026-12-07",
-  "rotation_started_utc": "2026-12-06T12:15:48.040551+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-07T14:00:52.907502+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
     {
@@ -3325,11 +3331,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ETH"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-07T14:01:13.810214+00:00",
+      "day_utc": "2026-12-07",
+      "run_id": "47836776315",
+      "rotation": 27,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 25,
+  "rotations": 26,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-07T09:36:16.942051+00:00",
+  "updated_utc": "2026-12-07T14:01:13.810237+00:00",
   "previous_day": {
     "day_utc": "2026-12-06",
     "published": 5,
@@ -3345,15 +3365,15 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 25,
-    "started_utc": "2026-12-05T10:45:48.409917+00:00",
+    "rotation": 26,
+    "started_utc": "2026-12-06T12:15:48.040551+00:00",
     "extras": 0,
-    "published": 4,
-    "skipped": 2,
+    "published": 6,
+    "skipped": 0,
     "by_type": {
       "market_overview": 1,
-      "meme_community": 1,
-      "explained_setup": 2
+      "explained_setup": 4,
+      "meme_community": 1
     },
     "unpublished": []
   },
