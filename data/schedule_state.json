@@ -3,7 +3,6 @@
   "day_utc": "2026-12-07",
   "rotation_started_utc": "2026-12-06T12:15:48.040551+00:00",
   "pending": [
-    3,
     4,
     5
   ],
@@ -3287,11 +3286,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "SOL"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-07T01:15:59.022883+00:00",
+      "day_utc": "2026-12-07",
+      "run_id": "47727809021",
+      "rotation": 26,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 25,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-07T00:55:24.738482+00:00",
+  "updated_utc": "2026-12-07T01:15:59.022905+00:00",
   "previous_day": {
     "day_utc": "2026-12-06",
     "published": 5,
