@@ -3,7 +3,6 @@
   "day_utc": "2026-12-08",
   "rotation_started_utc": "2026-12-08T15:50:46.873814+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 1,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #1 (02:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-03T11:44:35.986480+00:00",
-      "day_utc": "2026-11-03",
-      "run_id": "41629846503",
-      "rotation": 1,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "HOT"
-    },
     {
       "slot": 2,
       "type": "explained_setup",
@@ -3420,11 +3405,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "started_utc": "2026-12-08T19:56:03.810563+00:00",
+      "run_id": "48147733829",
+      "rotation": 28,
+      "published_utc": null,
+      "resolved_utc": "2026-12-08T19:56:52.002019+00:00",
+      "day_utc": "2026-12-08",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. SOMI: SOMI cannot form a fast-target setup: 1H ATR 5.83% of price > 4.00% (too volatile for a fast first target) | HEI: HEI cannot form a fast-target setup: 1H ATR 7.86% of price > 4.00% (too volatile for a fast first target) | MARSCOIN: MARSCOIN cannot form a fast-target setup: 1H ATR 4.17% of price > 4.00% (too volatile for a fast first target) | APE: No rule-based direction consensus for APE: {'1h_trend': 0, '4h_trend': 0, 'rsi': -1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=19.101123595505683 vwap=0.040123016622623776 price=0.0405 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 11 candidates excluded, quality-rejected, already open or in cooldown, 6 already ran >15% | blocked: 0 active, 1 in cooldown, 6 already ran >15% (chase filter)"
     }
   ],
   "rotations": 27,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-08T15:51:10.626397+00:00",
+  "updated_utc": "2026-12-08T19:56:52.002044+00:00",
   "previous_day": {
     "day_utc": "2026-12-07",
     "published": 5,
