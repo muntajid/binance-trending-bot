@@ -1,23 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-08",
-  "rotation_started_utc": "2026-12-07T14:00:52.907502+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-08T15:50:46.873814+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 0,
-      "type": "market_overview",
-      "name": "Macro & Bitcoin Outlook (00:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-03T03:23:07.996141+00:00",
-      "run_id": "41571777989",
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null,
-      "rotation": 1
-    },
     {
       "slot": 1,
       "type": "rapid_alert",
@@ -3413,11 +3406,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "AAVE"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-08T15:51:10.626374+00:00",
+      "day_utc": "2026-12-08",
+      "run_id": "48098471485",
+      "rotation": 28,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 26,
+  "rotations": 27,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-08T11:47:52.549617+00:00",
+  "updated_utc": "2026-12-08T15:51:10.626397+00:00",
   "previous_day": {
     "day_utc": "2026-12-07",
     "published": 5,
@@ -3434,14 +3441,14 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 26,
-    "started_utc": "2026-12-06T12:15:48.040551+00:00",
+    "rotation": 27,
+    "started_utc": "2026-12-07T14:00:52.907502+00:00",
     "extras": 0,
-    "published": 6,
-    "skipped": 0,
+    "published": 4,
+    "skipped": 2,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 4,
+      "explained_setup": 2,
       "meme_community": 1
     },
     "unpublished": []
