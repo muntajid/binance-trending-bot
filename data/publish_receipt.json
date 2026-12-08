@@ -1,18 +1,19 @@
 {
-  "slot": 3,
-  "type": "meme_community",
-  "name": "Community",
+  "slot": 4,
+  "type": "explained_setup",
+  "name": "Setup 3",
   "forced": false,
-  "published_utc": "2026-12-08T03:15:52.541313+00:00",
-  "day_utc": "2026-12-08",
-  "run_id": "47977359156",
+  "started_utc": "2026-12-08T07:15:41.665828+00:00",
+  "run_id": "48009048909",
   "rotation": 27,
-  "mode": "image",
-  "attempts": 1,
+  "published_utc": null,
+  "resolved_utc": "2026-12-08T07:16:26.212261+00:00",
+  "day_utc": "2026-12-08",
+  "mode": "skipped",
+  "attempts": 0,
   "degraded": false,
-  "coin": null,
+  "note": "No candidate passed the signal quality gates. ZK: No rule-based direction consensus for ZK: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=67.46411483253587 vwap=0.0060018517147735675 price=0.00697 min_votes=2 | XPL: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: trend-strength filter rejected the setup: ADX 17.8 < 20.0 (ranging/choppy market) | openai/gpt-oss-20b: trend-strength filter rejected the setup: ADX 17.8 < 20.0 (ranging/choppy market) | MON: No rule-based direction consensus for MON: {'1h_trend': 0, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='downtrend' rsi=61.56274664561959 vwap=0.0076666860635718455 price=0.007861 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 0 in cooldown, 2 already ran >15% (chase filter)",
   "pending_after": [
-    4,
     5
   ]
 }
