@@ -1,9 +1,8 @@
 {
   "version": 1,
-  "day_utc": "2026-12-07",
+  "day_utc": "2026-12-08",
   "rotation_started_utc": "2026-12-07T14:00:52.907502+00:00",
   "pending": [
-    3,
     4,
     5
   ],
@@ -3373,17 +3372,32 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. ESP: No rule-based direction consensus for ESP: {'1h_trend': 1, '4h_trend': 0, 'rsi': -1, 'vwap_side': 0} | inputs: 1h_trend='uptrend' 4h_trend='sideways' rsi=44.54251883745964 vwap=0.10564192704362338 price=0.10569 min_votes=2 | CKB: No rule-based direction consensus for CKB: {'1h_trend': 0, '4h_trend': -1, 'rsi': 0, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='downtrend' rsi=47.94776119402985 vwap=0.0014779796507838367 price=0.001616 min_votes=2 | SAPIEN: No rule-based direction consensus for SAPIEN: {'1h_trend': 1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='uptrend' rsi=19.925163704396596 vwap=0.0319990794898389 price=0.02903 min_votes=2 | G: No rule-based direction consensus for G: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=20.689655172413822 vwap=0.0025452585779292547 price=0.00236 min_votes=2 | XPL: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: setup failed the high-win-rate level gates after deterministic derivation: TP2 RR 0.94 < 1.10 | openai/gpt-oss-20b: setup failed the high-win-rate level gates after deterministic derivation: TP2 RR 0.94 < 1.10 | 币安人生: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: trend-strength filter rejected the setup: ADX 15.0 < 20.0 (ranging/choppy market) | openai/gpt-oss-20b: trend-strength filter rejected the setup: ADX 15.0 < 20.0 (ranging/choppy market)"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-08T03:15:52.541313+00:00",
+      "day_utc": "2026-12-08",
+      "run_id": "47977359156",
+      "rotation": 27,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 26,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-07T22:52:26.089848+00:00",
+  "updated_utc": "2026-12-08T03:15:52.541331+00:00",
   "previous_day": {
-    "day_utc": "2026-12-06",
+    "day_utc": "2026-12-07",
     "published": 5,
-    "skipped": 0,
+    "skipped": 1,
     "by_type": {
-      "explained_setup": 4,
+      "meme_community": 1,
+      "explained_setup": 3,
       "market_overview": 1
     },
     "unpublished": [
