@@ -1,29 +1,14 @@
 {
   "version": 1,
-  "day_utc": "2026-12-08",
+  "day_utc": "2026-12-09",
   "rotation_started_utc": "2026-12-08T15:50:46.873814+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (04:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-03T19:17:50.039431+00:00",
-      "day_utc": "2026-11-03",
-      "run_id": "41701619942",
-      "rotation": 1,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "BMT"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3421,21 +3406,36 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. SOMI: SOMI cannot form a fast-target setup: 1H ATR 5.83% of price > 4.00% (too volatile for a fast first target) | HEI: HEI cannot form a fast-target setup: 1H ATR 7.86% of price > 4.00% (too volatile for a fast first target) | MARSCOIN: MARSCOIN cannot form a fast-target setup: 1H ATR 4.17% of price > 4.00% (too volatile for a fast first target) | APE: No rule-based direction consensus for APE: {'1h_trend': 0, '4h_trend': 0, 'rsi': -1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=19.101123595505683 vwap=0.040123016622623776 price=0.0405 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 11 candidates excluded, quality-rejected, already open or in cooldown, 6 already ran >15% | blocked: 0 active, 1 in cooldown, 6 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-12-09T00:21:26.902114+00:00",
+      "day_utc": "2026-12-09",
+      "run_id": "48195107620",
+      "rotation": 28,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "MARSCOIN"
     }
   ],
   "rotations": 27,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-08T19:56:52.002044+00:00",
+  "updated_utc": "2026-12-09T00:21:26.902136+00:00",
   "previous_day": {
-    "day_utc": "2026-12-07",
-    "published": 5,
-    "skipped": 1,
+    "day_utc": "2026-12-08",
+    "published": 3,
+    "skipped": 2,
     "by_type": {
       "meme_community": 1,
-      "explained_setup": 3,
+      "explained_setup": 1,
       "market_overview": 1
     },
     "unpublished": [
+      2,
       3,
       4,
       5
