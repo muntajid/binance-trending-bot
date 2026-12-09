@@ -3,25 +3,10 @@
   "day_utc": "2026-12-09",
   "rotation_started_utc": "2026-12-08T15:50:46.873814+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 4,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #2 (08:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-04T08:47:43.687201+00:00",
-      "day_utc": "2026-11-04",
-      "run_id": "41802151280",
-      "rotation": 1,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ZEC"
-    },
     {
       "slot": 5,
       "type": "rapid_alert",
@@ -3419,11 +3404,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "started_utc": "2026-12-09T08:30:45.443962+00:00",
+      "run_id": "48261463460",
+      "rotation": 28,
+      "published_utc": null,
+      "resolved_utc": "2026-12-09T08:31:53.853983+00:00",
+      "day_utc": "2026-12-09",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. INIT: No rule-based direction consensus for INIT: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': 0} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=38.570752484619085 vwap=0.13464441742777308 price=0.13456 min_votes=2 | SAGA: SAGA cannot form a fast-target setup: 1H ATR 4.15% of price > 4.00% (too volatile for a fast first target) | WIN: WIN cannot form a fast-target setup: 1H ATR 6.61% of price > 4.00% (too volatile for a fast first target) | NMR: NMR cannot form a fast-target setup: 1H ATR 4.83% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 8 candidates excluded, quality-rejected, already open or in cooldown, 4 already ran >15% | blocked: 0 active, 0 in cooldown, 4 already ran >15% (chase filter)"
     }
   ],
   "rotations": 27,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-09T04:21:05.022375+00:00",
+  "updated_utc": "2026-12-09T08:31:53.854008+00:00",
   "previous_day": {
     "day_utc": "2026-12-08",
     "published": 3,
