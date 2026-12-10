@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-10",
   "rotation_started_utc": "2026-12-09T17:21:01.007366+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 11,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #5 (22:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-06T11:55:56.219624+00:00",
-      "day_utc": "2026-11-06",
-      "run_id": "42213744070",
-      "rotation": 1,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ERA"
-    },
     {
       "slot": 0,
       "type": "market_overview",
@@ -3424,11 +3408,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "MUB"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-10T14:56:28.069459+00:00",
+      "day_utc": "2026-12-10",
+      "run_id": "48573738802",
+      "rotation": 29,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "MUUB"
     }
   ],
   "rotations": 28,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-10T10:21:32.061308+00:00",
+  "updated_utc": "2026-12-10T14:56:28.069481+00:00",
   "previous_day": {
     "day_utc": "2026-12-09",
     "published": 4,
