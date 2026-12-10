@@ -3,26 +3,11 @@
   "day_utc": "2026-12-10",
   "rotation_started_utc": "2026-12-09T17:21:01.007366+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 9,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #4 (18:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-05T21:50:02.199516+00:00",
-      "day_utc": "2026-11-05",
-      "run_id": "42116059134",
-      "rotation": 1,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "TON"
-    },
     {
       "slot": 10,
       "type": "rapid_alert",
@@ -3426,11 +3411,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. NIL: NIL cannot form a fast-target setup: 1H ATR 4.55% of price > 4.00% (too volatile for a fast first target) | APE: APE cannot form a fast-target setup: 1H ATR 5.39% of price > 4.00% (too volatile for a fast first target) | INIT: INIT cannot form a fast-target setup: 1H ATR 6.15% of price > 4.00% (too volatile for a fast first target) | KAT: KAT cannot form a fast-target setup: 1H ATR 7.32% of price > 4.00% (too volatile for a fast first target) | MUB: No rule-based direction consensus for MUB: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=72.79900332225918 vwap=696.9822538445969 price=717.22 min_votes=2 | ZRO: No rule-based direction consensus for ZRO: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=57.5418994413408 vwap=0.6763087344883361 price=0.673 min_votes=2"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-10T06:10:55.208434+00:00",
+      "day_utc": "2026-12-10",
+      "run_id": "48485199994",
+      "rotation": 29,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 28,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-10T01:47:24.689004+00:00",
+  "updated_utc": "2026-12-10T06:10:55.208452+00:00",
   "previous_day": {
     "day_utc": "2026-12-09",
     "published": 4,
