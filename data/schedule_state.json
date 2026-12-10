@@ -3,25 +3,10 @@
   "day_utc": "2026-12-10",
   "rotation_started_utc": "2026-12-09T17:21:01.007366+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 10,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #5 (20:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-06T02:05:21.508684+00:00",
-      "day_utc": "2026-11-06",
-      "run_id": "42147939440",
-      "rotation": 1,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "CYBER"
-    },
     {
       "slot": 11,
       "type": "explained_setup",
@@ -3425,11 +3410,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-10T10:21:32.061283+00:00",
+      "day_utc": "2026-12-10",
+      "run_id": "48523945195",
+      "rotation": 29,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "MUB"
     }
   ],
   "rotations": 28,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-10T06:10:55.208452+00:00",
+  "updated_utc": "2026-12-10T10:21:32.061308+00:00",
   "previous_day": {
     "day_utc": "2026-12-09",
     "published": 4,
