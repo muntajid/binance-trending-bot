@@ -1,29 +1,14 @@
 {
   "version": 1,
-  "day_utc": "2026-12-10",
+  "day_utc": "2026-12-11",
   "rotation_started_utc": "2026-12-10T19:00:44.763041+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (04:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-07T05:48:41.757937+00:00",
-      "day_utc": "2026-11-07",
-      "run_id": "42344220029",
-      "rotation": 2,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SPCXB"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3431,19 +3416,32 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. API3: All model completions were rejected by the signal quality gate: openai/gpt-oss-120b: setup failed the high-win-rate level gates after deterministic derivation: TP1 distance 0.50 ATR > 0.50 ATR | openai/gpt-oss-20b: setup failed the high-win-rate level gates after deterministic derivation: TP1 distance 0.50 ATR > 0.50 ATR | APE: APE cannot form a fast-target setup: 1H ATR 4.38% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 5 already ran >15% | blocked: 0 active, 0 in cooldown, 5 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-12-11T03:31:13.824948+00:00",
+      "day_utc": "2026-12-11",
+      "run_id": "48706275598",
+      "rotation": 30,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "SAPIEN"
     }
   ],
   "rotations": 29,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-10T23:16:27.900804+00:00",
+  "updated_utc": "2026-12-11T03:31:13.824982+00:00",
   "previous_day": {
-    "day_utc": "2026-12-09",
-    "published": 4,
-    "skipped": 2,
+    "day_utc": "2026-12-10",
+    "published": 3,
+    "skipped": 3,
     "by_type": {
-      "explained_setup": 2,
       "meme_community": 1,
-      "market_overview": 1
+      "explained_setup": 2
     },
     "unpublished": [
       2,
