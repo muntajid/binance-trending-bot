@@ -3,26 +3,11 @@
   "day_utc": "2026-12-11",
   "rotation_started_utc": "2026-12-10T19:00:44.763041+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 3,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #2 (06:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-07T12:41:18.655448+00:00",
-      "day_utc": "2026-11-07",
-      "run_id": "42373529154",
-      "rotation": 2,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ACT"
-    },
     {
       "slot": 4,
       "type": "explained_setup",
@@ -3430,11 +3415,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "SAPIEN"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-11T07:51:02.106957+00:00",
+      "day_utc": "2026-12-11",
+      "run_id": "48739627468",
+      "rotation": 30,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 29,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-11T03:31:13.824982+00:00",
+  "updated_utc": "2026-12-11T07:51:02.106981+00:00",
   "previous_day": {
     "day_utc": "2026-12-10",
     "published": 3,
