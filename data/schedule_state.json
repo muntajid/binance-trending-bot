@@ -1,24 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-11",
-  "rotation_started_utc": "2026-12-10T19:00:44.763041+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-11T20:10:53.001652+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 6,
-      "type": "meme_community",
-      "name": "Trader Psychology & Community Meme (12:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-08T05:12:23.984625+00:00",
-      "day_utc": "2026-11-08",
-      "run_id": "42449814120",
-      "rotation": 2,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null
-    },
     {
       "slot": 7,
       "type": "explained_setup",
@@ -3428,11 +3420,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ALGO"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-11T20:11:35.332982+00:00",
+      "day_utc": "2026-12-11",
+      "run_id": "48865960579",
+      "rotation": 31,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 29,
+  "rotations": 30,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-11T15:51:26.136691+00:00",
+  "updated_utc": "2026-12-11T20:11:35.333007+00:00",
   "previous_day": {
     "day_utc": "2026-12-10",
     "published": 3,
@@ -3449,15 +3455,14 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 29,
-    "started_utc": "2026-12-09T17:21:01.007366+00:00",
+    "rotation": 30,
+    "started_utc": "2026-12-10T19:00:44.763041+00:00",
     "extras": 0,
-    "published": 4,
-    "skipped": 2,
+    "published": 3,
+    "skipped": 3,
     "by_type": {
-      "market_overview": 1,
-      "meme_community": 1,
-      "explained_setup": 2
+      "explained_setup": 2,
+      "meme_community": 1
     },
     "unpublished": []
   },
