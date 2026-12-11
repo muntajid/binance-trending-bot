@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-11",
   "rotation_started_utc": "2026-12-10T19:00:44.763041+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 5,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #3 (10:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-07T23:30:48.031225+00:00",
-      "day_utc": "2026-11-07",
-      "run_id": "42425506891",
-      "rotation": 2,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "MET"
-    },
     {
       "slot": 6,
       "type": "meme_community",
@@ -3430,11 +3414,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. ALGO: No rule-based direction consensus for ALGO: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=43.29004329004327 vwap=0.10184142207730745 price=0.0978 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 6 already ran >15% | blocked: 0 active, 0 in cooldown, 6 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-11T15:51:26.136668+00:00",
+      "day_utc": "2026-12-11",
+      "run_id": "48818099744",
+      "rotation": 30,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ALGO"
     }
   ],
   "rotations": 29,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-11T11:51:07.186000+00:00",
+  "updated_utc": "2026-12-11T15:51:26.136691+00:00",
   "previous_day": {
     "day_utc": "2026-12-10",
     "published": 3,

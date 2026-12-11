@@ -1,19 +1,15 @@
 {
-  "slot": 4,
+  "slot": 5,
   "type": "explained_setup",
-  "name": "Setup 3",
+  "name": "Setup 4",
   "forced": false,
-  "started_utc": "2026-12-11T11:50:49.495725+00:00",
-  "run_id": "48776783345",
-  "rotation": 30,
-  "published_utc": null,
-  "resolved_utc": "2026-12-11T11:51:07.185973+00:00",
+  "published_utc": "2026-12-11T15:51:26.136668+00:00",
   "day_utc": "2026-12-11",
-  "mode": "skipped",
-  "attempts": 0,
+  "run_id": "48818099744",
+  "rotation": 30,
+  "mode": "image",
+  "attempts": 1,
   "degraded": false,
-  "note": "No candidate passed the signal quality gates. ALGO: No rule-based direction consensus for ALGO: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=43.29004329004327 vwap=0.10184142207730745 price=0.0978 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 6 already ran >15% | blocked: 0 active, 0 in cooldown, 6 already ran >15% (chase filter)",
-  "pending_after": [
-    5
-  ]
+  "coin": "ALGO",
+  "pending_after": []
 }
