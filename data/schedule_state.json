@@ -9,20 +9,6 @@
   "in_flight": null,
   "published": [
     {
-      "slot": 10,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #5 (20:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-09T05:24:28.596889+00:00",
-      "day_utc": "2026-11-09",
-      "run_id": "42567041755",
-      "rotation": 2,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ARB"
-    },
-    {
       "slot": 11,
       "type": "explained_setup",
       "name": "Explained Master Setup #5 (22:00 UTC)",
@@ -3431,11 +3417,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 101,
+      "type": "rapid_alert",
+      "name": "rapid_alert (manual extra)",
+      "forced": true,
+      "published_utc": "2026-12-12T11:28:39.282581+00:00",
+      "day_utc": "2026-12-12",
+      "run_id": "48968662122",
+      "rotation": 31,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "INIT"
     }
   ],
   "rotations": 30,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-12T08:40:58.938330+00:00",
+  "updated_utc": "2026-12-12T11:28:39.282604+00:00",
   "previous_day": {
     "day_utc": "2026-12-11",
     "published": 4,
