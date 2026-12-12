@@ -55,6 +55,7 @@ jobs:
           test_monitor_narration
           test_performance_analyzer
           tests.test_chart_generator
+          tests.test_square_attention
 
       - name: Compile every module
         run: python -m compileall -q bot assets

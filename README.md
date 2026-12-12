@@ -180,10 +180,11 @@ better.
 - The language model's `confidence` field is **no longer trusted as a filter**. On this repo's own
   ledger it was anti-predictive: the 0-19 bucket won 52.7% of the time while the 80+ bucket won
   45.9%. Every gate below is computed from measured candles and the verified entry price.
-- Topic scoring still combines momentum, volatility, liquidity, participation and novelty. Rejected
-  candidates are excluded from subsequent attempts. Tokenized stocks and gold-linked markets in
-  `trending.exclude_coins` are filtered in `get_trending_coins`, including calls used for context.
-  `min_change_fallbacks: []` means a quiet market does not relax the +5% filter.
+- Topic scoring combines momentum, volatility, liquidity, participation, novelty, tradability and
+  **Square attention** (see below). Rejected candidates are excluded from subsequent attempts.
+  Tokenized stocks and gold-linked markets in `trending.exclude_coins` are filtered in
+  `get_trending_coins`, including calls used for context. `min_change_fallbacks: []` means a quiet
+  market does not relax the +5% filter.
 - Explained posts are at most **1,000 characters**, normally much shorter, with no 15-point indicator
   wall. Public `Conf` and validation numbers are removed. Both the header and risk line calculate
   RR directly from entry, TP1 and SL; model-written `risk_management` claims are ignored.
@@ -196,6 +197,49 @@ better.
 - `assert_post_quality` rejects banned outcome promises, excessive questions, placeholders, public
   confidence scores and hooks quoting figures absent from the payload. A bad hook can be dropped;
   no direction, RR or explanation gate is relaxed to force publication.
+
+### Which coins get picked — and Square attention
+
+Selection is **not random**: the pool is every Binance USDT pair that clears the filters, then one
+composite score decides the order. Randomness exists only in *when* a slot posts (jitter) and *which
+CTA/hook template* is used.
+
+```
+all USDT tickers
+  → drop stables, leveraged tokens, trending.exclude_coins
+  → keep 24h change >= min_change_percent (5%) and quote volume >= min_volume_usdt
+  → top_n (60) by 24h change
+  → drop coins already open or inside the 24h cooldown
+  → drop coins that already ran > max_entry_change_percent (15%) — the chase filter
+  → composite score → highest score is tried first; a quality rejection moves to the next
+```
+
+The composite score is `Σ(component × weight)` over `trending.score_weights`
+(momentum 0.24, volatility 0.12, liquidity 0.10, participation 0.10, novelty 0.08,
+tradability 0.25, square_attention 0.11). Weights are **renormalised to 1.0**, so setting one to `0`
+drops that component and rescales the rest rather than shrinking every score.
+
+**Square attention** (`bot/square_trending.py`) reads the feeds the Square app itself shows —
+the trending-article list and the hot hashtag list — and totals the views and likes of posts that
+name each candidate coin. Engagement is weighted above raw views (`views + 25 × likes`), cashtags
+count double, and ordinary words that are also tickers (`SHELL`, `THE`, `ONE`, `AT`…) only count when
+written as `$CASHTAG`. Each coin is scored relative to the best-attended coin in the same fetch.
+
+What it can and cannot do:
+
+- It **cannot** widen the pool. A coin must already pass the momentum, volume, cooldown and chase
+  filters before attention is even looked at, and it never bypasses a setup or quality gate.
+- The official Square OpenAPI is **publish-only**; these are unauthenticated web endpoints and are
+  read best-effort. If they change shape, throttle, or block the runner, every coin gets attention 0
+  and the ranking falls back to measured data (cached for `trending.square_attention.cache_minutes`,
+  30 min). A failed refresh reuses the stale cache instead of failing the run.
+- Turn it off with `trending.square_attention.enabled: false`, or ignore it while keeping the import
+  by setting the `square_attention` weight to `0`.
+- Verify reachability any time with *Actions → Square Trending Probe* (read-only, publishes nothing):
+
+```bash
+python -m bot.square_trending --force    # print the current attention table
+```
 
 ### One-week measurement loop
 
@@ -247,6 +291,7 @@ SLOT=rapid_alert PREVIEW_ONLY=1 python -m bot.main_signal   # generate without p
 | `data/active_trades.json` | Open setups the monitor watches |
 | `data/closed_trades.json` | Resolved or expired setups (proof log) |
 | `data/monitor_posts.json` | Legacy SL/pressure-post counters; retained but no longer read or updated |
+| `data/square_trending.json` | Cached Square attention feed (30 min TTL); safe to delete, it is rebuilt on the next run |
 | `data/posted_coins.json` | 24 h per-coin cooldown |
 | `data/posted_captions.json` | Recent captions, for the near-duplicate guard |
 | `data/performance/posts.csv` | Manual Square metrics log; see `data/performance/README.md` for the feedback loop |
@@ -302,6 +347,7 @@ never race on the same file or the same push.
 | `monitor.yml` — Live Monitor | `*/10 * * * *` | Candle-aware TP/SL detection, proof cards, state expiry |
 | `tests.yml` — Tests | push / PR | Offline unit suites + config validation + compile check |
 | `test-card.yml`, `binance-data-test.yml`, `price-consistency-test.yml` | manual | Card rendering check, live-data sanity checks |
+| `square-trending-probe.yml` | manual | Read-only check that Binance Square's trending feeds are reachable and the coin extraction finds sensible tickers |
 
 ## Development
 
