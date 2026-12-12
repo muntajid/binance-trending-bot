@@ -64,14 +64,20 @@
     "min_change_fallbacks": [],
     "comment": "Only candidates meeting min_change_percent are considered. An empty min_change_fallbacks means a quiet market produces no signal rather than relaxing into a weak mover. exclude_coins omits tokenized stocks and gold-linked markets from crypto setups.",
     "score_weights": {
-      "momentum": 0.28,
-      "volatility": 0.14,
-      "liquidity": 0.12,
-      "participation": 0.11,
-      "novelty": 0.1,
-      "tradability": 0.25
+      "momentum": 0.24,
+      "volatility": 0.12,
+      "liquidity": 0.1,
+      "participation": 0.1,
+      "novelty": 0.08,
+      "tradability": 0.25,
+      "square_attention": 0.11
     },
-    "score_comment": "Composite topic score: 24h momentum, intraday range, quote volume, trade count, a novelty bonus decaying over 7 days, and tradability (1.0 when the move is small enough for the setup gates to accept, else 0). Tradability carries the largest single weight because scoring the biggest movers highest made the bot select coins its own volatility and momentum gates then rejected - a full run could burn every attempt and publish nothing.",
+    "score_comment": "Composite topic score: 24h momentum, intraday range, quote volume, trade count, a novelty bonus decaying over 7 days, tradability (1.0 when the move is small enough for the setup gates to accept, else 0), and Square attention (views/likes of live Binance Square trending posts naming the coin, relative to the best-attended coin in the fetch). Tradability carries the largest single weight because scoring the biggest movers highest made the bot select coins its own volatility and momentum gates then rejected - a full run could burn every attempt and publish nothing. Weights are renormalised to 1.0; setting a key to 0 drops that component and rescales the rest.",
+    "square_attention": {
+      "enabled": true,
+      "cache_minutes": 30,
+      "comment": "Reads Binance Square's public trending articles and hot hashtags (the same feeds the Square app shows) to see which coins readers are already engaging with. Read-only and best-effort: the official Square OpenAPI is publish-only, these are unauthenticated web endpoints, and if they change or block the runner the bot falls back to measured data with every coin at 0 attention. It can only promote a coin that already passed the momentum, volume, cooldown and chase filters - it never widens the pool. Set enabled=false to turn it off, or square_attention weight to 0 to ignore it while keeping it imported."
+    },
     "exclude_coins": [
       "PAXG",
       "XAUT",

@@ -28,6 +28,7 @@ from bot import schedule, trade_state
 from bot.chart_generator import generate_btc_market_chart, generate_single_chart
 from bot.market_data import MarketDataError
 from bot.meme_card_generator import generate_meme_card
+from bot.square_trending import label_attention, load_attention
 from bot.visual_strategy import select_visual_plan, validate_visual_asset
 from bot.poster import (
     assert_post_quality,
@@ -281,6 +282,17 @@ def select_trending_coin(
         )
     except (TypeError, ValueError, OverflowError, AttributeError):
         max_entry_change = 15.0
+
+    # Square's own trending feed: which coins is the audience already reading
+    # about? Optional and best-effort - a missing feed leaves every coin at 0.
+    attention_config = trending_config.get("square_attention") or {}
+    if not isinstance(attention_config, dict):
+        attention_config = {}
+    use_attention = bool(attention_config.get("enabled", False))
+    try:
+        attention_freshness = float(attention_config.get("cache_minutes", 30))
+    except (TypeError, ValueError):
+        attention_freshness = 30.0
     errors: list[str] = []
     blocked_active = blocked_cooldown = blocked_chase = 0
     fetched_pool = False
@@ -325,10 +337,28 @@ def select_trending_coin(
                 eligible.append(coin_data)
 
             if eligible:
+                if use_attention:
+                    attention = load_attention(
+                        tradable=[row.get("coin") for row in eligible],
+                        max_age_minutes=attention_freshness,
+                    )
+                    eligible = label_attention(eligible, attention)
+                    if attention:
+                        top = max(attention.items(), key=lambda kv: kv[1].get("attention", 0.0))
+                        print(
+                            f"[Square Trending] {len(attention)} coin(s) in Square's trending feed; "
+                            f"most attention: {top[0]} "
+                            f"({int(top[1].get('views', 0))} views, "
+                            f"{int(top[1].get('likes', 0))} likes)"
+                        )
+                    else:
+                        print(
+                            "[Square Trending] feed unavailable or empty; ranking on measured data only"
+                        )
                 # Composite topic score (momentum + volatility + liquidity +
-                # participation + novelty) beats raw 24h gain ordering: the
-                # biggest green candle is not automatically the most
-                # interesting post.
+                # participation + novelty, plus Square attention when enabled)
+                # beats raw 24h gain ordering: the biggest green candle is not
+                # automatically the most interesting post.
                 ranked = score_trending_candidates(
                     eligible,
                     posted_log,

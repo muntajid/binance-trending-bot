@@ -175,15 +175,20 @@ ANGLE_FAMILIES = (
 )
 
 DEFAULT_TOPIC_WEIGHTS = {
-    "momentum": 0.28,
-    "volatility": 0.14,
-    "liquidity": 0.12,
-    "participation": 0.11,
-    "novelty": 0.10,
-    # The single most useful component: can a setup gate accept this coin at
-    # all? Weighted highest so the scorer stops promoting the violent movers
-    # the volatility/momentum gates then reject.
+    "momentum": 0.24,
+    "volatility": 0.12,
+    "liquidity": 0.10,
+    "participation": 0.10,
+    "novelty": 0.08,
+    # The single most useful measured component: can a setup gate accept this
+    # coin at all? Weighted highest so the scorer stops promoting the violent
+    # movers the volatility/momentum gates then reject.
     "tradability": 0.25,
+    # Square's own trending feed (see bot/square_trending.py). Reads, not
+    # guesses: the coins Square readers are already engaging with are the
+    # posts that actually get seen. Set to 0 to disable the source entirely
+    # without editing code.
+    "square_attention": 0.11,
 }
 
 _NOVELTY_WINDOW_DAYS = 7.0
@@ -195,6 +200,31 @@ def _component(value: float, cap: float) -> float:
     return max(0.0, min(1.0, value / cap))
 
 
+def _resolved_topic_weights(weights: dict[str, float] | None) -> dict[str, float]:
+    """Merge configured weights and renormalise to 1.0.
+
+    A component that is configured at 0 (for example ``square_attention`` when
+    the Square feed is disabled) is dropped and the survivors are rescaled, so
+    removing a source never silently shrinks every score into a narrower band.
+    """
+
+    configured = weights if isinstance(weights, dict) else {}
+    merged: dict[str, float] = {}
+    for name, default in DEFAULT_TOPIC_WEIGHTS.items():
+        raw = configured.get(name, default)
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            value = float(default)
+        merged[name] = max(0.0, value)
+    # Unknown keys from an older config are ignored on purpose: they have no
+    # component to multiply.
+    total = sum(merged.values())
+    if total <= 0:
+        return {name: 1.0 / len(DEFAULT_TOPIC_WEIGHTS) for name in DEFAULT_TOPIC_WEIGHTS}
+    return {name: value / total for name, value in merged.items()}
+
+
 def score_trending_candidates(
     candidates: list[dict[str, Any]],
     posted_entries: list[dict[str, Any]] | None = None,
@@ -203,6 +233,7 @@ def score_trending_candidates(
     weights: dict[str, float] | None = None,
     max_entry_change_percent: float = 0.0,
     weights_are_explicit: bool = False,
+    square_attention: dict[str, dict[str, float]] | None = None,
 ) -> list[dict[str, Any]]:
     """Rank candidates by composite topic score instead of raw 24h gain.
 
@@ -216,7 +247,11 @@ def score_trending_candidates(
       trade);
     * ``participation``— Binance trade count (crowd attention proxy);
     * ``novelty``      — decays over 7 days since the coin was last posted, so
-      the same hot coin does not monopolise the feed rotation after rotation.
+      the same hot coin does not monopolise the feed rotation after rotation;
+    * ``square_attention`` — views/likes of live Binance Square trending posts
+      that name the coin, relative to the best-attended coin in the fetch.
+      Absent or unreachable data means 0 for everyone, which leaves the
+      ordering of the measured components untouched.
 
     Every component derives from fields already fetched from Binance or from
     the local post history: no new network calls, no unverifiable "news".
@@ -226,7 +261,7 @@ def score_trending_candidates(
 
     import datetime as _datetime  # local import keeps module import cost low
 
-    merged_weights = {**DEFAULT_TOPIC_WEIGHTS, **(weights or {})}
+    merged_weights = _resolved_topic_weights(weights)
     posted_entries = posted_entries if isinstance(posted_entries, list) else []
     now = now or _datetime.datetime.now(_datetime.timezone.utc)
 
@@ -291,6 +326,17 @@ def score_trending_candidates(
         else:
             tradability = 1.0
 
+        # Square attention is already normalised to 0..1 by the feed module.
+        attention_stats = {}
+        if isinstance(square_attention, dict):
+            attention_stats = square_attention.get(coin_name) or {}
+        try:
+            square_attention_value = max(
+                0.0, min(1.0, float(candidate.get("square_attention", 0.0)))
+            )
+        except (TypeError, ValueError):
+            square_attention_value = 0.0
+
         parts = {
             "momentum": _component(change, 50.0),
             "volatility": _component(range_pct, 40.0),
@@ -299,6 +345,7 @@ def score_trending_candidates(
             "participation": _component(trade_count, 2_000_000.0) if trade_count > 0 else 0.5,
             "novelty": novelty,
             "tradability": tradability,
+            "square_attention": square_attention_value,
         }
         total = sum(parts[name] * merged_weights.get(name, 0.0) for name in parts)
         scored.append(
@@ -306,6 +353,7 @@ def score_trending_candidates(
                 **candidate,
                 "score": round(total, 4),
                 "score_parts": {name: round(value, 4) for name, value in parts.items()},
+                "square_views": float((attention_stats or {}).get("views", 0.0) or 0.0),
             }
         )
 
