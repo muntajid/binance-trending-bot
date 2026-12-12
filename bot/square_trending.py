@@ -390,6 +390,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", dest="json_path", help="write the full payload here")
     parser.add_argument("--force", action="store_true", help="ignore the on-disk cache")
     parser.add_argument("--top", type=int, default=15, help="rows to print (default 15)")
+    parser.add_argument(
+        "--summary-md",
+        dest="summary_md",
+        help="write a GitHub step-summary markdown table to this path",
+    )
+    parser.add_argument(
+        "--annotate",
+        action="store_true",
+        help="also emit one ::notice:: line so the verdict shows on the run page",
+    )
     args = parser.parse_args(argv)
 
     if args.force:
@@ -409,6 +419,15 @@ def main(argv: list[str] | None = None) -> int:
     if not coins:
         print("::warning::No coin mentions found. The endpoint may be blocked or its "
               "response shape may have changed; the bot degrades to no attention.")
+        if args.summary_md:
+            Path(args.summary_md).write_text(
+                "### Square attention probe\n\n"
+                "**No coin mentions found.** The endpoint may be blocked or its response "
+                "shape changed; `square_attention` degrades to 0 for every coin.\n",
+                encoding="utf-8",
+            )
+        if args.annotate:
+            print("::notice title=Square attention:: no coins detected")
         return 0
 
     ranked = sorted(
@@ -421,6 +440,32 @@ def main(argv: list[str] | None = None) -> int:
             f"{int(row.get('likes', 0)):>10}{int(row.get('posts', 0)):>8}"
         )
     print(f"[Square Trending] {len(coins)} coin(s) detected, top {len(ranked)} shown")
+
+    if args.summary_md:
+        lines = [
+            "### Square attention probe",
+            "",
+            f"articles seen: **{data.get('articles_seen', 0)}** · "
+            f"hashtags seen: **{data.get('hashtags_seen', 0)}** · "
+            f"coins detected: **{len(coins)}**",
+            "",
+            "| coin | views | likes | posts |",
+            "| --- | --- | --- | --- |",
+        ]
+        lines += [
+            f"| {coin} | {int(row.get('views', 0))} | {int(row.get('likes', 0))} "
+            f"| {int(row.get('posts', 0))} |"
+            for coin, row in ranked
+        ]
+        Path(args.summary_md).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    if args.annotate:
+        headline = " · ".join(
+            f"{coin} {int(row.get('views', 0))}v/{int(row.get('likes', 0))}l"
+            for coin, row in ranked[:10]
+        ) or "no coins detected"
+        # Single line on purpose: GitHub renders one annotation per line.
+        print(f"::notice title=Square attention ({len(coins)} coins):: {headline}")
     return 0
 
 

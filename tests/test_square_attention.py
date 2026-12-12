@@ -189,6 +189,49 @@ class LoadAttentionTests(unittest.TestCase):
         self.assertIn("SOL", result)
 
 
+class CliTests(unittest.TestCase):
+    def _run(self, argv, coins):
+        import contextlib
+        import io
+        from unittest import mock
+
+        buffer = io.StringIO()
+        with mock.patch.object(st, "load_attention", return_value=coins), \
+             contextlib.redirect_stdout(buffer):
+            code = st.main(argv)
+        return code, buffer.getvalue()
+
+    def test_annotate_emits_one_single_line_notice(self):
+        coins = {"PUMP": {"attention": 10.0, "views": 1234.0, "likes": 56.0,
+                          "mentions": 2.0, "posts": 1.0}}
+        code, out = self._run(["--annotate", "--top", "5"], coins)
+        self.assertEqual(code, 0)
+        notices = [line for line in out.splitlines() if line.startswith("::notice")]
+        self.assertEqual(len(notices), 1)
+        self.assertIn("PUMP 1234v/56l", notices[0])
+
+    def test_summary_markdown_is_written(self):
+        coins = {"SOL": {"attention": 5.0, "views": 42.0, "likes": 7.0,
+                         "mentions": 1.0, "posts": 1.0}}
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "summary.md"
+            code, _out = self._run(["--summary-md", str(target)], coins)
+            text = target.read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("Square attention probe", text)
+        self.assertIn("| SOL | 42 | 7 | 1 |", text)
+
+    def test_empty_feed_warns_and_still_writes_a_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "summary.md"
+            code, out = self._run(["--summary-md", str(target), "--annotate"], {})
+            text = target.read_text(encoding="utf-8")
+        self.assertEqual(code, 0)
+        self.assertIn("::warning::", out)
+        self.assertIn("::notice", out)
+        self.assertIn("No coin mentions found", text)
+
+
 class SelectCoinIntegrationTests(unittest.TestCase):
     def test_attention_is_only_used_when_enabled(self):
         from unittest import mock
