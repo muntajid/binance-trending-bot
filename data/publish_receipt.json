@@ -1,18 +1,19 @@
 {
-  "slot": 101,
-  "type": "rapid_alert",
-  "name": "rapid_alert (manual extra)",
-  "forced": true,
-  "published_utc": "2026-12-12T11:28:39.282581+00:00",
-  "day_utc": "2026-12-12",
-  "run_id": "48968662122",
+  "slot": 4,
+  "type": "explained_setup",
+  "name": "Setup 3",
+  "forced": false,
+  "started_utc": "2026-12-12T12:40:58.280724+00:00",
+  "run_id": "48975341578",
   "rotation": 31,
-  "mode": "image",
-  "attempts": 1,
+  "published_utc": null,
+  "resolved_utc": "2026-12-12T12:41:38.777236+00:00",
+  "day_utc": "2026-12-12",
+  "mode": "skipped",
+  "attempts": 0,
   "degraded": false,
-  "coin": "INIT",
+  "note": "No candidate passed the signal quality gates. AT: AT cannot form a fast-target setup: 1H ATR 7.94% of price > 4.00% (too volatile for a fast first target) | HEI: No rule-based direction consensus for HEI: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=56.27906976744186 vwap=0.05221743957603195 price=0.0445 min_votes=2 | ZKC: No rule-based direction consensus for ZKC: {'1h_trend': 1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='uptrend' rsi=39.34426229508196 vwap=0.021884055220312098 price=0.0192 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 9 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 3 active, 0 in cooldown, 3 already ran >15% (chase filter)",
   "pending_after": [
-    4,
     5
   ]
 }

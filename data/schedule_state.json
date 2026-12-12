@@ -3,25 +3,10 @@
   "day_utc": "2026-12-12",
   "rotation_started_utc": "2026-12-11T20:10:53.001652+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 11,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #5 (22:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-09T15:38:35.564452+00:00",
-      "day_utc": "2026-11-09",
-      "run_id": "42646575083",
-      "rotation": 2,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "GNS"
-    },
     {
       "slot": 0,
       "type": "market_overview",
@@ -3431,11 +3416,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": "INIT"
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "started_utc": "2026-12-12T12:40:58.280724+00:00",
+      "run_id": "48975341578",
+      "rotation": 31,
+      "published_utc": null,
+      "resolved_utc": "2026-12-12T12:41:38.777236+00:00",
+      "day_utc": "2026-12-12",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. AT: AT cannot form a fast-target setup: 1H ATR 7.94% of price > 4.00% (too volatile for a fast first target) | HEI: No rule-based direction consensus for HEI: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=56.27906976744186 vwap=0.05221743957603195 price=0.0445 min_votes=2 | ZKC: No rule-based direction consensus for ZKC: {'1h_trend': 1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='uptrend' rsi=39.34426229508196 vwap=0.021884055220312098 price=0.0192 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 9 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 3 active, 0 in cooldown, 3 already ran >15% (chase filter)"
     }
   ],
   "rotations": 30,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-12T11:28:39.282604+00:00",
+  "updated_utc": "2026-12-12T12:41:38.777266+00:00",
   "previous_day": {
     "day_utc": "2026-12-11",
     "published": 4,
