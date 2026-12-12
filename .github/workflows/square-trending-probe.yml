@@ -32,6 +32,15 @@ jobs:
       - name: Fetch Square trending feeds
         run: python -m bot.square_trending --force --json square_trending_sample.json
 
+      # The artifact download is the full payload; this is the one-line verdict
+      # so a maintainer can read the result straight from the run summary or the
+      # job annotation without downloading anything.
+      # The artifact holds the full payload; the step summary and one annotation
+      # make the verdict readable without downloading anything.
+      - name: Publish the attention summary
+        run: |
+          python -m bot.square_trending --top 10 --annotate --summary-md "$GITHUB_STEP_SUMMARY"
+
       - name: Upload sample
         uses: actions/upload-artifact@v4
         with:
