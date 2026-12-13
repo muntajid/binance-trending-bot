@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-13",
   "rotation_started_utc": "2026-12-12T21:20:47.468804+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 6,
-      "type": "meme_community",
-      "name": "Trader Psychology & Community Meme (12:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-11T13:48:21.968425+00:00",
-      "day_utc": "2026-11-11",
-      "run_id": "43032365172",
-      "rotation": 3,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null
-    },
     {
       "slot": 7,
       "type": "explained_setup",
@@ -3436,11 +3420,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. EUL: EUL cannot form a fast-target setup: 1H ATR 6.17% of price > 4.00% (too volatile for a fast first target) | MON: No rule-based direction consensus for MON: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=28.079571537872937 vwap=0.006929790831031821 price=0.006766 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 0 active, 0 in cooldown, 3 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-13T18:50:57.291113+00:00",
+      "day_utc": "2026-12-13",
+      "run_id": "49149194437",
+      "rotation": 32,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "UNI"
     }
   ],
   "rotations": 31,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-13T14:46:18.404989+00:00",
+  "updated_utc": "2026-12-13T18:50:57.291140+00:00",
   "previous_day": {
     "day_utc": "2026-12-12",
     "published": 6,
