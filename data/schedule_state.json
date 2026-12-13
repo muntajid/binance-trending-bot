@@ -1,9 +1,8 @@
 {
   "version": 1,
-  "day_utc": "2026-12-12",
+  "day_utc": "2026-12-13",
   "rotation_started_utc": "2026-12-12T21:20:47.468804+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (04:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-10T17:34:09.673754+00:00",
-      "day_utc": "2026-11-10",
-      "run_id": "42866136171",
-      "rotation": 3,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ONE"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3436,18 +3421,35 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "started_utc": "2026-12-13T01:35:42.660745+00:00",
+      "run_id": "49051887201",
+      "rotation": 32,
+      "published_utc": null,
+      "resolved_utc": "2026-12-13T01:37:17.840604+00:00",
+      "day_utc": "2026-12-13",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. EDEN: EDEN cannot form a fast-target setup: 1H ATR 5.40% of price > 4.00% (too volatile for a fast first target) | CITY: No rule-based direction consensus for CITY: {'1h_trend': -1, '4h_trend': 1, 'rsi': 0, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=52.830188679245275 vwap=0.22183711850561694 price=0.205 min_votes=2 | DYM: DYM cannot form a fast-target setup: 1H ATR 10.52% of price > 4.00% (too volatile for a fast first target) | BARD: No rule-based direction consensus for BARD: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=43.43434343434342 vwap=0.08305283354925655 price=0.0788 min_votes=2 | MON: MON cannot form a fast-target setup: 1H ATR 4.13% of price > 4.00% (too volatile for a fast first target) | HEI: No rule-based direction consensus for HEI: {'1h_trend': 0, '4h_trend': 0, 'rsi': 0, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=47.368421052631575 vwap=0.04989701143575236 price=0.0455 min_votes=2"
     }
   ],
   "rotations": 31,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-12T21:21:07.963126+00:00",
+  "updated_utc": "2026-12-13T01:37:17.840621+00:00",
   "previous_day": {
-    "day_utc": "2026-12-11",
-    "published": 4,
+    "day_utc": "2026-12-12",
+    "published": 6,
     "skipped": 1,
     "by_type": {
-      "explained_setup": 2,
+      "explained_setup": 3,
       "meme_community": 1,
+      "rapid_alert": 1,
       "market_overview": 1
     },
     "unpublished": [
