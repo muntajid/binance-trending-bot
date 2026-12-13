@@ -1,24 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-13",
-  "rotation_started_utc": "2026-12-12T21:20:47.468804+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-13T23:20:50.361001+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 7,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #3 (14:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-11T16:44:29.277922+00:00",
-      "day_utc": "2026-11-11",
-      "run_id": "43061141767",
-      "rotation": 3,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SNXXB"
-    },
     {
       "slot": 8,
       "type": "rapid_alert",
@@ -3434,11 +3426,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "UNI"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-13T23:21:08.835890+00:00",
+      "day_utc": "2026-12-13",
+      "run_id": "49178083718",
+      "rotation": 33,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 31,
+  "rotations": 32,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-13T18:50:57.291140+00:00",
+  "updated_utc": "2026-12-13T23:21:08.835919+00:00",
   "previous_day": {
     "day_utc": "2026-12-12",
     "published": 6,
@@ -3458,14 +3464,14 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 31,
-    "started_utc": "2026-12-11T20:10:53.001652+00:00",
-    "extras": 1,
-    "published": 5,
-    "skipped": 1,
+    "rotation": 32,
+    "started_utc": "2026-12-12T21:20:47.468804+00:00",
+    "extras": 0,
+    "published": 4,
+    "skipped": 2,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 3,
+      "explained_setup": 2,
       "meme_community": 1
     },
     "unpublished": []
