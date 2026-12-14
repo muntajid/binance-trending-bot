@@ -1,9 +1,8 @@
 {
   "version": 1,
-  "day_utc": "2026-12-13",
+  "day_utc": "2026-12-14",
   "rotation_started_utc": "2026-12-13T23:20:50.361001+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 8,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #4 (16:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-11T21:08:26.913268+00:00",
-      "day_utc": "2026-11-11",
-      "run_id": "43100353695",
-      "rotation": 3,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SNDKB"
-    },
     {
       "slot": 9,
       "type": "explained_setup",
@@ -3440,19 +3425,32 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "published_utc": "2026-12-14T03:51:32.238968+00:00",
+      "day_utc": "2026-12-14",
+      "run_id": "49208077447",
+      "rotation": 33,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "KAIA"
     }
   ],
   "rotations": 32,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-13T23:21:08.835919+00:00",
+  "updated_utc": "2026-12-14T03:51:32.238993+00:00",
   "previous_day": {
-    "day_utc": "2026-12-12",
-    "published": 6,
-    "skipped": 1,
+    "day_utc": "2026-12-13",
+    "published": 4,
+    "skipped": 2,
     "by_type": {
-      "explained_setup": 3,
+      "explained_setup": 2,
       "meme_community": 1,
-      "rapid_alert": 1,
       "market_overview": 1
     },
     "unpublished": [
