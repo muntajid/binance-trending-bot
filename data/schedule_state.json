@@ -3,27 +3,12 @@
   "day_utc": "2026-12-14",
   "rotation_started_utc": "2026-12-13T23:20:50.361001+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 9,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #4 (18:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-12T02:45:42.688621+00:00",
-      "day_utc": "2026-11-12",
-      "run_id": "43143526364",
-      "rotation": 3,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "OPG"
-    },
     {
       "slot": 10,
       "type": "rapid_alert",
@@ -3439,11 +3424,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "KAIA"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-12-14T08:01:13.897954+00:00",
+      "day_utc": "2026-12-14",
+      "run_id": "49240089965",
+      "rotation": 33,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "SHELL"
     }
   ],
   "rotations": 32,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-14T03:51:32.238993+00:00",
+  "updated_utc": "2026-12-14T08:01:13.897976+00:00",
   "previous_day": {
     "day_utc": "2026-12-13",
     "published": 4,
