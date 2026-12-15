@@ -3,27 +3,12 @@
   "day_utc": "2026-12-15",
   "rotation_started_utc": "2026-12-15T00:35:50.662605+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (04:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-13T11:58:42.436921+00:00",
-      "day_utc": "2026-11-13",
-      "run_id": "43421204824",
-      "rotation": 4,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "DODO"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3441,11 +3426,27 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. MIRA: MIRA cannot form a fast-target setup: 1H ATR 16.41% of price > 4.00% (too volatile for a fast first target) | MEME: No rule-based direction consensus for MEME: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=66.47058823529412 vwap=0.0003736082527632194 price=0.000377 min_votes=2 | CFG: No rule-based direction consensus for CFG: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=58.503401360544224 vwap=0.05412860890331877 price=0.0523 min_votes=2 | ANTB: No rule-based direction consensus for ANTB: {'1h_trend': 0, '4h_trend': 0, 'rsi': 0, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=52.18543046357615 vwap=122.32937398331863 price=125.39 min_votes=2 | PREDICT: No rule-based direction consensus for PREDICT: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=72.16550241805484 vwap=0.7882081703073842 price=0.7487 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 1 active, 0 in cooldown, 2 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "started_utc": "2026-12-15T08:50:41.252400+00:00",
+      "run_id": "49501354037",
+      "rotation": 34,
+      "published_utc": null,
+      "resolved_utc": "2026-12-15T08:52:00.658606+00:00",
+      "day_utc": "2026-12-15",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. MIRA: No rule-based direction consensus for MIRA: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=41.866028708133975 vwap=0.03455724879255261 price=0.03263 min_votes=2 | CFG: No rule-based direction consensus for CFG: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=60.05434782608695 vwap=0.05418596137885943 price=0.054 min_votes=2 | MEME: No rule-based direction consensus for MEME: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=58.673469387755105 vwap=0.0003736018329696725 price=0.00035 min_votes=2 | ANTB: No rule-based direction consensus for ANTB: {'1h_trend': 0, '4h_trend': 0, 'rsi': 0, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=46.60087719298243 vwap=122.7584878280884 price=126.55 min_votes=2 | ERA: No rule-based direction consensus for ERA: {'1h_trend': 0, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='downtrend' rsi=63.541666666666664 vwap=0.04762940821123775 price=0.0477 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 8 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 1 in cooldown, 2 already ran >15% (chase filter)"
     }
   ],
   "rotations": 33,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-15T04:52:05.421034+00:00",
+  "updated_utc": "2026-12-15T08:52:00.658626+00:00",
   "previous_day": {
     "day_utc": "2026-12-14",
     "published": 5,
