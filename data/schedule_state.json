@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-15",
   "rotation_started_utc": "2026-12-15T00:35:50.662605+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 5,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #3 (10:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-14T08:45:19.297666+00:00",
-      "day_utc": "2026-11-14",
-      "run_id": "43577227101",
-      "rotation": 4,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SOXSB"
-    },
     {
       "slot": 6,
       "type": "meme_community",
@@ -3440,11 +3424,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ALGO"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "started_utc": "2026-12-15T21:30:52.393140+00:00",
+      "run_id": "49652183004",
+      "rotation": 34,
+      "published_utc": null,
+      "resolved_utc": "2026-12-15T21:31:19.330277+00:00",
+      "day_utc": "2026-12-15",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. MEME: MEME cannot form a fast-target setup: 1H ATR 7.10% of price > 4.00% (too volatile for a fast first target) | STRK: STRK cannot form a fast-target setup: 1H ATR 5.59% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 4 already ran >15% | blocked: 1 active, 0 in cooldown, 4 already ran >15% (chase filter)"
     }
   ],
   "rotations": 33,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-15T17:17:06.309477+00:00",
+  "updated_utc": "2026-12-15T21:31:19.330301+00:00",
   "previous_day": {
     "day_utc": "2026-12-14",
     "published": 5,
