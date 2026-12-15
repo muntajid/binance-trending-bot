@@ -1,24 +1,16 @@
 {
   "version": 1,
-  "day_utc": "2026-12-14",
-  "rotation_started_utc": "2026-12-13T23:20:50.361001+00:00",
-  "pending": [],
+  "day_utc": "2026-12-15",
+  "rotation_started_utc": "2026-12-15T00:35:50.662605+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 0,
-      "type": "market_overview",
-      "name": "Macro & Bitcoin Outlook (00:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-12T21:22:19.472873+00:00",
-      "day_utc": "2026-11-12",
-      "run_id": "43309429339",
-      "rotation": 4,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null
-    },
     {
       "slot": 1,
       "type": "rapid_alert",
@@ -3434,37 +3426,44 @@
       "attempts": 1,
       "degraded": false,
       "coin": "STRK"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-15T00:36:24.183192+00:00",
+      "day_utc": "2026-12-15",
+      "run_id": "49430433775",
+      "rotation": 34,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 32,
+  "rotations": 33,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-14T20:31:43.166645+00:00",
+  "updated_utc": "2026-12-15T00:36:24.183222+00:00",
   "previous_day": {
-    "day_utc": "2026-12-13",
-    "published": 4,
-    "skipped": 2,
+    "day_utc": "2026-12-14",
+    "published": 5,
+    "skipped": 0,
     "by_type": {
-      "explained_setup": 2,
-      "meme_community": 1,
-      "market_overview": 1
+      "explained_setup": 4,
+      "meme_community": 1
     },
-    "unpublished": [
-      1,
-      2,
-      3,
-      4,
-      5
-    ]
+    "unpublished": []
   },
   "previous_rotation": {
-    "rotation": 32,
-    "started_utc": "2026-12-12T21:20:47.468804+00:00",
+    "rotation": 33,
+    "started_utc": "2026-12-13T23:20:50.361001+00:00",
     "extras": 0,
-    "published": 4,
-    "skipped": 2,
+    "published": 6,
+    "skipped": 0,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 2,
+      "explained_setup": 4,
       "meme_community": 1
     },
     "unpublished": []
