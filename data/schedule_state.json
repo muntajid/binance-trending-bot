@@ -3,26 +3,11 @@
   "day_utc": "2026-12-15",
   "rotation_started_utc": "2026-12-15T00:35:50.662605+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 3,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #2 (06:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-13T19:32:21.475672+00:00",
-      "day_utc": "2026-11-13",
-      "run_id": "43493006720",
-      "rotation": 4,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SHELL"
-    },
     {
       "slot": 4,
       "type": "explained_setup",
@@ -3442,11 +3427,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. MIRA: No rule-based direction consensus for MIRA: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=41.866028708133975 vwap=0.03455724879255261 price=0.03263 min_votes=2 | CFG: No rule-based direction consensus for CFG: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=60.05434782608695 vwap=0.05418596137885943 price=0.054 min_votes=2 | MEME: No rule-based direction consensus for MEME: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=58.673469387755105 vwap=0.0003736018329696725 price=0.00035 min_votes=2 | ANTB: No rule-based direction consensus for ANTB: {'1h_trend': 0, '4h_trend': 0, 'rsi': 0, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=46.60087719298243 vwap=122.7584878280884 price=126.55 min_votes=2 | ERA: No rule-based direction consensus for ERA: {'1h_trend': 0, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='downtrend' rsi=63.541666666666664 vwap=0.04762940821123775 price=0.0477 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 8 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 1 in cooldown, 2 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-15T13:06:01.519051+00:00",
+      "day_utc": "2026-12-15",
+      "run_id": "49546783584",
+      "rotation": 34,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 33,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-15T08:52:00.658626+00:00",
+  "updated_utc": "2026-12-15T13:06:01.519079+00:00",
   "previous_day": {
     "day_utc": "2026-12-14",
     "published": 5,
