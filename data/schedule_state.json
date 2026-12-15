@@ -3,25 +3,10 @@
   "day_utc": "2026-12-15",
   "rotation_started_utc": "2026-12-15T00:35:50.662605+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 4,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #2 (08:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-14T00:48:00.470690+00:00",
-      "day_utc": "2026-11-14",
-      "run_id": "43536445490",
-      "rotation": 4,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SOPH"
-    },
     {
       "slot": 5,
       "type": "rapid_alert",
@@ -3441,11 +3426,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-15T17:17:06.309431+00:00",
+      "day_utc": "2026-12-15",
+      "run_id": "49599953186",
+      "rotation": 34,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ALGO"
     }
   ],
   "rotations": 33,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-15T13:06:01.519079+00:00",
+  "updated_utc": "2026-12-15T17:17:06.309477+00:00",
   "previous_day": {
     "day_utc": "2026-12-14",
     "published": 5,
