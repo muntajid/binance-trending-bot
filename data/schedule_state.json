@@ -3,26 +3,11 @@
   "day_utc": "2026-12-16",
   "rotation_started_utc": "2026-12-16T01:30:52.360519+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (02:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-14T23:01:20.952949+00:00",
-      "day_utc": "2026-11-14",
-      "run_id": "43650993308",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SOPH"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3444,11 +3429,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "TRUMP"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-16T14:11:01.330216+00:00",
+      "day_utc": "2026-12-16",
+      "run_id": "49816141117",
+      "rotation": 35,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 34,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-16T09:41:37.726839+00:00",
+  "updated_utc": "2026-12-16T14:11:01.330239+00:00",
   "previous_day": {
     "day_utc": "2026-12-15",
     "published": 3,
