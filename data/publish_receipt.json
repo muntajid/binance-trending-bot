@@ -1,17 +1,21 @@
 {
-  "slot": 5,
-  "type": "explained_setup",
-  "name": "Setup 4",
+  "slot": 0,
+  "type": "market_overview",
+  "name": "BTC outlook",
   "forced": false,
-  "started_utc": "2026-12-15T21:30:52.393140+00:00",
-  "run_id": "49652183004",
-  "rotation": 34,
-  "published_utc": null,
-  "resolved_utc": "2026-12-15T21:31:19.330277+00:00",
-  "day_utc": "2026-12-15",
-  "mode": "skipped",
-  "attempts": 0,
+  "published_utc": "2026-12-16T01:31:12.642661+00:00",
+  "day_utc": "2026-12-16",
+  "run_id": "49693315896",
+  "rotation": 35,
+  "mode": "image",
+  "attempts": 1,
   "degraded": false,
-  "note": "No candidate passed the signal quality gates. MEME: MEME cannot form a fast-target setup: 1H ATR 7.10% of price > 4.00% (too volatile for a fast first target) | STRK: STRK cannot form a fast-target setup: 1H ATR 5.59% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 7 candidates excluded, quality-rejected, already open or in cooldown, 4 already ran >15% | blocked: 1 active, 0 in cooldown, 4 already ran >15% (chase filter)",
-  "pending_after": []
+  "coin": null,
+  "pending_after": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
 }
