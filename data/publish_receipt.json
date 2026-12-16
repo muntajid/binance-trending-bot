@@ -1,19 +1,17 @@
 {
-  "slot": 4,
+  "slot": 5,
   "type": "explained_setup",
-  "name": "Setup 3",
+  "name": "Setup 4",
   "forced": false,
-  "started_utc": "2026-12-16T18:10:57.262878+00:00",
-  "run_id": "49868348716",
+  "started_utc": "2026-12-16T22:10:47.947179+00:00",
+  "run_id": "49917522849",
   "rotation": 35,
   "published_utc": null,
-  "resolved_utc": "2026-12-16T18:11:23.414299+00:00",
+  "resolved_utc": "2026-12-16T22:12:35.325345+00:00",
   "day_utc": "2026-12-16",
   "mode": "skipped",
   "attempts": 0,
   "degraded": false,
-  "note": "No candidate passed the signal quality gates. VTHO: No rule-based direction consensus for VTHO: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=10.89108910891089 vwap=0.000387730372005135 price=0.000357 min_votes=2 | CFX: CFX cannot form a fast-target setup: 1H ATR 4.44% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 0 active, 0 in cooldown, 3 already ran >15% (chase filter)",
-  "pending_after": [
-    5
-  ]
+  "note": "No candidate passed the signal quality gates. VTHO: No rule-based direction consensus for VTHO: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=30.612244897959187 vwap=0.0003866748300552412 price=0.000357 min_votes=2 | FF: No rule-based direction consensus for FF: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=55.3835800807537 vwap=0.040503212108444805 price=0.04026 min_votes=2 | CFX: CFX cannot form a fast-target setup: 1H ATR 4.04% of price > 4.00% (too volatile for a fast first target) | INIT: INIT cannot form a fast-target setup: 1H ATR 5.86% of price > 4.00% (too volatile for a fast first target) | DRAMB: No rule-based direction consensus for DRAMB: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=84.35374149659864 vwap=39.88120900227386 price=41.68 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 6 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 0 in cooldown, 1 already ran >15% (chase filter)",
+  "pending_after": []
 }
