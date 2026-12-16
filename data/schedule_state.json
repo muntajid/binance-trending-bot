@@ -3,25 +3,10 @@
   "day_utc": "2026-12-16",
   "rotation_started_utc": "2026-12-16T01:30:52.360519+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 3,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #2 (03:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T00:01:11.516443+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43656005247",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "NIGHT"
-    },
     {
       "slot": 4,
       "type": "explained_setup",
@@ -3443,11 +3428,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "started_utc": "2026-12-16T18:10:57.262878+00:00",
+      "run_id": "49868348716",
+      "rotation": 35,
+      "published_utc": null,
+      "resolved_utc": "2026-12-16T18:11:23.414299+00:00",
+      "day_utc": "2026-12-16",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. VTHO: No rule-based direction consensus for VTHO: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=10.89108910891089 vwap=0.000387730372005135 price=0.000357 min_votes=2 | CFX: CFX cannot form a fast-target setup: 1H ATR 4.44% of price > 4.00% (too volatile for a fast first target) | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 0 active, 0 in cooldown, 3 already ran >15% (chase filter)"
     }
   ],
   "rotations": 34,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-16T14:11:01.330239+00:00",
+  "updated_utc": "2026-12-16T18:11:23.414325+00:00",
   "previous_day": {
     "day_utc": "2026-12-15",
     "published": 3,
