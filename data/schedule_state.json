@@ -3,25 +3,10 @@
   "day_utc": "2026-12-17",
   "rotation_started_utc": "2026-12-17T02:25:54.681190+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 9,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #5 (09:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T12:01:23.939997+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43711628792",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "WLFI"
-    },
     {
       "slot": 10,
       "type": "explained_setup",
@@ -3447,11 +3432,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-17T19:23:06.517212+00:00",
+      "day_utc": "2026-12-17",
+      "run_id": "50136853441",
+      "rotation": 36,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "WLD"
     }
   ],
   "rotations": 35,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-17T15:11:07.038896+00:00",
+  "updated_utc": "2026-12-17T19:23:06.517240+00:00",
   "previous_day": {
     "day_utc": "2026-12-16",
     "published": 4,
