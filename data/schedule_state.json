@@ -1,24 +1,16 @@
 {
   "version": 1,
-  "day_utc": "2026-12-16",
-  "rotation_started_utc": "2026-12-16T01:30:52.360519+00:00",
-  "pending": [],
+  "day_utc": "2026-12-17",
+  "rotation_started_utc": "2026-12-17T02:25:54.681190+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 5,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #3 (05:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T05:06:16.723511+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43679549274",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SHELL"
-    },
     {
       "slot": 6,
       "type": "explained_setup",
@@ -3444,32 +3436,46 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. VTHO: No rule-based direction consensus for VTHO: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=30.612244897959187 vwap=0.0003866748300552412 price=0.000357 min_votes=2 | FF: No rule-based direction consensus for FF: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=55.3835800807537 vwap=0.040503212108444805 price=0.04026 min_votes=2 | CFX: CFX cannot form a fast-target setup: 1H ATR 4.04% of price > 4.00% (too volatile for a fast first target) | INIT: INIT cannot form a fast-target setup: 1H ATR 5.86% of price > 4.00% (too volatile for a fast first target) | DRAMB: No rule-based direction consensus for DRAMB: {'1h_trend': 1, '4h_trend': -1, 'rsi': 1, 'vwap_side': 1} | inputs: 1h_trend='uptrend' 4h_trend='downtrend' rsi=84.35374149659864 vwap=39.88120900227386 price=41.68 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 6 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 0 in cooldown, 1 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-17T02:26:16.078526+00:00",
+      "day_utc": "2026-12-17",
+      "run_id": "49959134538",
+      "rotation": 36,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 34,
+  "rotations": 35,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-16T22:12:35.325368+00:00",
+  "updated_utc": "2026-12-17T02:26:16.078553+00:00",
   "previous_day": {
-    "day_utc": "2026-12-15",
-    "published": 3,
-    "skipped": 3,
+    "day_utc": "2026-12-16",
+    "published": 4,
+    "skipped": 2,
     "by_type": {
       "market_overview": 1,
-      "meme_community": 1,
-      "explained_setup": 1
+      "explained_setup": 2,
+      "meme_community": 1
     },
     "unpublished": []
   },
   "previous_rotation": {
-    "rotation": 34,
-    "started_utc": "2026-12-15T00:35:50.662605+00:00",
+    "rotation": 35,
+    "started_utc": "2026-12-16T01:30:52.360519+00:00",
     "extras": 0,
-    "published": 3,
-    "skipped": 3,
+    "published": 4,
+    "skipped": 2,
     "by_type": {
       "market_overview": 1,
-      "meme_community": 1,
-      "explained_setup": 1
+      "explained_setup": 2,
+      "meme_community": 1
     },
     "unpublished": []
   },

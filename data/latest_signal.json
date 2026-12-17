@@ -1,8 +1,271 @@
 {
-  "title": "When Bitcoin dips and FRAX flies",
-  "content": "Bitcoin whispering, \"I'm just taking a nap,\" while FRAX shouts, \"I’m on a rocket to the moon!\" 3 AM: staring at 1‑minute candles like they're a Netflix series you can’t stop binge‑watching.",
-  "lesson": "If a coin’s price moves faster than your coffee cools, double‑check your stop‑loss before you get hype‑drunk.",
-  "question": "Who else was glued to the FRAX chart this morning? Drop your most ridiculous reaction 👇",
+  "headline": "BTC holds near $44.9k as dominance steadies and fear spikes",
+  "hook_line": "BTC at $44,885, dominance 53.37%, Fear & Greed 8 – altcoins rally",
+  "what_flips_bullish": "BTC closes above 45,240 resistance and 20‑EMA cross above 50‑EMA",
+  "what_flips_bearish": "BTC breaks below 44,538 support with a 1H close under the 20‑EMA.",
+  "btc_price": 44885.25,
+  "btc_change": 0.404,
+  "eth_price": 1392.88,
+  "eth_change": 0.227,
+  "market_phase": "Consolidation",
+  "btc_thesis": "1H RSI at 59.8 and price just below the 20‑EMA (44,144) keep upside bias modest, while 4H RSI at 40.7 and price under the 20‑EMA (45,166) signal bearish pressure; structure remains LL‑LH with key support at ~44,538 and resistance at ~45,240.",
+  "altcoin_summary": "Altcoins outperformed BTC (+13% avg) with EDEN (+20.4%), SENT (+18.2%) leading; BTC dominance at 53.37% holds, suggesting capital rotation into high‑beta tokens.",
+  "btc_support": 44538.495,
+  "btc_resistance": 45239.99,
+  "strategy_outlook": "Spot traders may buy near 44,538 with tight stops; futures can sell short on a break below support and target 45,240 if price rebounds.",
+  "btc_indicators_1h": {
+    "close": 44885.24,
+    "ema_20": 44144.11038076898,
+    "ema_50": 44668.50037515946,
+    "ema_200": 46305.42699356131,
+    "rsi": 59.77106660036594,
+    "macd": {
+      "macd": -36.22611105175747,
+      "signal": -261.083192665546,
+      "histogram": 224.85708161378852
+    },
+    "bollinger_bands": {
+      "upper": 45069.84621053989,
+      "middle": 43868.23350000001,
+      "lower": 42666.62078946013,
+      "bandwidth": 5.478281729944184,
+      "position": 0.9231839806117954
+    },
+    "stoch_rsi": {
+      "k": 91.67567942890301,
+      "d": 97.22522647630099
+    },
+    "vwap": 45385.5994356507,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 44538.494999999995,
+      "resistance": 45239.99,
+      "levels": [
+        42507.0,
+        43411.0,
+        43675.0,
+        44127.26,
+        44538.494999999995,
+        45239.99,
+        45864.08,
+        46185.45
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 580.4692857142867,
+    "adx": {
+      "adx": 26.280433342443338,
+      "plus_di": 28.72166917354946,
+      "minus_di": 17.44026542883807,
+      "trend_strength": "strong"
+    }
+  },
+  "btc_indicators_4h": {
+    "close": 44885.24,
+    "ema_20": 45166.93090422306,
+    "ema_50": 46653.06073342147,
+    "ema_200": 52168.890447203696,
+    "rsi": 40.66654500838666,
+    "macd": {
+      "macd": -878.7337811745674,
+      "signal": -839.1830507759831,
+      "histogram": -39.55073039858428
+    },
+    "bollinger_bands": {
+      "upper": 48064.34922059323,
+      "middle": 45359.8945,
+      "lower": 42655.43977940678,
+      "bandwidth": 11.924431264244783,
+      "position": 0.4122458038609927
+    },
+    "stoch_rsi": {
+      "k": 100.0,
+      "d": 72.43610314127717
+    },
+    "vwap": 48653.55475903132,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 43675.0,
+      "resistance": 45649.23,
+      "levels": [
+        42507.0,
+        43675.0,
+        45649.23,
+        46185.45,
+        47405.13,
+        48287.99,
+        48745.12,
+        51100.24
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 1325.8250000000003,
+    "adx": {
+      "adx": 30.23882843364257,
+      "plus_di": 16.46633734077403,
+      "minus_di": 22.01442140451897,
+      "trend_strength": "strong"
+    }
+  },
+  "eth_indicators_1h": {
+    "close": 1392.78,
+    "ema_20": 1366.3486884836725,
+    "ema_50": 1382.5161633853795,
+    "ema_200": 1426.562161901845,
+    "rsi": 55.3355771134429,
+    "macd": {
+      "macd": -2.6194589584465575,
+      "signal": -9.57389719801448,
+      "histogram": 6.9544382395679225
+    },
+    "bollinger_bands": {
+      "upper": 1408.0752809146447,
+      "middle": 1359.3615,
+      "lower": 1310.6477190853552,
+      "bandwidth": 7.167156185406863,
+      "position": 0.8430086863772202
+    },
+    "stoch_rsi": {
+      "k": 98.93798869357148,
+      "d": 99.6459962311905
+    },
+    "vwap": 1408.9788714374988,
+    "candlestick_patterns": [
+      "hammer"
+    ],
+    "support_resistance": {
+      "support": 1381.61,
+      "resistance": 1413.51,
+      "levels": [
+        1304.55,
+        1351.655,
+        1373.7649999999999,
+        1381.61,
+        1413.51,
+        1422.93
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 18.092857142857156,
+    "adx": {
+      "adx": 26.013043333620903,
+      "plus_di": 29.883040450607794,
+      "minus_di": 21.727199524695376,
+      "trend_strength": "strong"
+    }
+  },
+  "eth_indicators_4h": {
+    "close": 1392.78,
+    "ema_20": 1396.9900094390273,
+    "ema_50": 1432.1080579260943,
+    "ema_200": 1528.0329809940604,
+    "rsi": 42.037139608780556,
+    "macd": {
+      "macd": -24.115135357106055,
+      "signal": -22.412540204444184,
+      "histogram": -1.7025951526618712
+    },
+    "bollinger_bands": {
+      "upper": 1493.2642614002516,
+      "middle": 1403.7295,
+      "lower": 1314.1947385997482,
+      "bandwidth": 12.75669726970213,
+      "position": 0.43885335802118325
+    },
+    "stoch_rsi": {
+      "k": 100.0,
+      "d": 65.29130669752684
+    },
+    "vwap": 1466.8504696756306,
+    "candlestick_patterns": [],
+    "support_resistance": {
+      "support": 1351.2,
+      "resistance": 1413.28,
+      "levels": [
+        1304.55,
+        1351.2,
+        1413.28,
+        1422.93,
+        1451.89,
+        1467.44,
+        1479.44,
+        1494.21,
+        1541.74
+      ]
+    },
+    "trendlines": {
+      "trend": "downtrend",
+      "higher_highs": false,
+      "higher_lows": false,
+      "lower_highs": true,
+      "lower_lows": true,
+      "structure": "LH/LL"
+    },
+    "breakout_breakdown": {
+      "type": "none",
+      "level": null,
+      "confirmed": false
+    },
+    "market_structure": "LL-LH bearish continuation",
+    "atr": 40.74928571428568,
+    "adx": {
+      "adx": 28.323363866784412,
+      "plus_di": 17.111142739054102,
+      "minus_di": 24.910200657986273,
+      "trend_strength": "strong"
+    }
+  },
+  "btc_dominance": {
+    "btc_dominance_percent": 53.37303932428588,
+    "total_mcap_proxy": 1682974226762.5542,
+    "source": "CoinGecko global market data",
+    "estimated": false
+  },
+  "fear_greed": {
+    "value": 8,
+    "classification": "Extreme Fear",
+    "estimated": false,
+    "source": "alternative.me Fear & Greed Index"
+  },
   "groq_model": "openai/gpt-oss-120b",
-  "type": "meme_community"
+  "type": "market_overview"
 }
