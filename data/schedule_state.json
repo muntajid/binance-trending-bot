@@ -3,26 +3,11 @@
   "day_utc": "2026-12-17",
   "rotation_started_utc": "2026-12-17T02:25:54.681190+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 8,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #4 (08:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T09:01:11.060206+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43697106772",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SPCXB"
-    },
     {
       "slot": 9,
       "type": "rapid_alert",
@@ -3448,11 +3433,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "FF"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-17T15:11:07.038872+00:00",
+      "day_utc": "2026-12-17",
+      "run_id": "50084799954",
+      "rotation": 36,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 35,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-17T10:47:18.039726+00:00",
+  "updated_utc": "2026-12-17T15:11:07.038896+00:00",
   "previous_day": {
     "day_utc": "2026-12-16",
     "published": 4,
