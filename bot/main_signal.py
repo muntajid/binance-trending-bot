@@ -28,7 +28,7 @@ from bot import schedule, trade_state
 from bot.chart_generator import generate_btc_market_chart, generate_single_chart
 from bot.market_data import MarketDataError
 from bot.meme_card_generator import generate_meme_card
-from bot.square_trending import label_attention, load_attention
+from bot.square_trending import label_attention, label_topics, load_attention
 from bot.visual_strategy import select_visual_plan, validate_visual_asset
 from bot.poster import (
     assert_post_quality,
@@ -283,8 +283,9 @@ def select_trending_coin(
     except (TypeError, ValueError, OverflowError, AttributeError):
         max_entry_change = 15.0
 
-    # Square's own trending feed: which coins is the audience already reading
-    # about? Optional and best-effort - a missing feed leaves every coin at 0.
+    # Square's own feeds: the Trending Topics list (what readers are discussing
+    # now, with Binance's coin tags) and trending articles. Optional and
+    # best-effort - a missing feed leaves every coin at 0 attention.
     attention_config = trending_config.get("square_attention") or {}
     if not isinstance(attention_config, dict):
         attention_config = {}
@@ -293,6 +294,42 @@ def select_trending_coin(
         attention_freshness = float(attention_config.get("cache_minutes", 30))
     except (TypeError, ValueError):
         attention_freshness = 30.0
+    try:
+        topic_min_abs_change = float(attention_config.get("topic_min_abs_change_percent", 2.0))
+    except (TypeError, ValueError):
+        topic_min_abs_change = 2.0
+    # Loaded once per selection, before the pool is built, so Trending Topic
+    # coins below the momentum floor can join the pool (cached 30 min).
+    topic_box: dict[str, dict[str, Any]] = {}
+    attention: dict[str, dict[str, float]] = {}
+    if use_attention:
+        attention = load_attention(
+            max_age_minutes=attention_freshness, topics_out=topic_box
+        )
+        if attention or topic_box:
+            top = max(attention.items(), key=lambda kv: kv[1].get("attention", 0.0), default=None)
+            if top is not None:
+                print(
+                    f"[Square Trending] {len(attention)} coin(s) in Square's trending articles; "
+                    f"most attention: {top[0]} ({int(top[1].get('views', 0))} views, "
+                    f"{int(top[1].get('likes', 0))} likes)"
+                )
+        else:
+            print("[Square Trending] feed unavailable or empty; ranking on measured data only")
+    topic_coins = sorted(topic_box)
+    if topic_coins:
+        print(
+            f"[Trending Topics] {len(topic_coins)} coin(s) tagged by Square's Trending Topics: "
+            + ", ".join(
+                f"{coin} ({topic_box[coin].get('topic_attention', 0.0):.2f}, "
+                f"#{topic_box[coin].get('best_rank', '-')})"
+                for coin in sorted(
+                    topic_coins,
+                    key=lambda c: topic_box[c].get("topic_attention", 0.0),
+                    reverse=True,
+                )[:8]
+            )
+        )
     errors: list[str] = []
     blocked_active = blocked_cooldown = blocked_chase = 0
     fetched_pool = False
@@ -303,6 +340,11 @@ def select_trending_coin(
                 options = {}
                 if "exclude_coins" in trending_config:
                     options["exclude_coins"] = trending_config["exclude_coins"]
+                # Topic arguments are passed only when there is something to
+                # admit, so with the feed off or empty the call is unchanged.
+                if topic_coins:
+                    options["topic_coins"] = topic_coins
+                    options["topic_min_abs_change"] = topic_min_abs_change
                 trending = get_trending_coins(
                     top_n=top_n, min_change=threshold, min_volume=min_volume, **options
                 )
@@ -338,27 +380,12 @@ def select_trending_coin(
 
             if eligible:
                 if use_attention:
-                    attention = load_attention(
-                        tradable=[row.get("coin") for row in eligible],
-                        max_age_minutes=attention_freshness,
-                    )
                     eligible = label_attention(eligible, attention)
-                    if attention:
-                        top = max(attention.items(), key=lambda kv: kv[1].get("attention", 0.0))
-                        print(
-                            f"[Square Trending] {len(attention)} coin(s) in Square's trending feed; "
-                            f"most attention: {top[0]} "
-                            f"({int(top[1].get('views', 0))} views, "
-                            f"{int(top[1].get('likes', 0))} likes)"
-                        )
-                    else:
-                        print(
-                            "[Square Trending] feed unavailable or empty; ranking on measured data only"
-                        )
+                    eligible = label_topics(eligible, topic_box)
                 # Composite topic score (momentum + volatility + liquidity +
-                # participation + novelty, plus Square attention when enabled)
-                # beats raw 24h gain ordering: the biggest green candle is not
-                # automatically the most interesting post.
+                # participation + novelty, plus Square attention and Trending
+                # Topics when enabled) beats raw 24h gain ordering: the biggest
+                # green candle is not automatically the most interesting post.
                 ranked = score_trending_candidates(
                     eligible,
                     posted_log,
@@ -371,6 +398,12 @@ def select_trending_coin(
                     f"[Topic Score] {selected['coin']} wins the pool: score {selected['score']} "
                     f"(parts: {selected['score_parts']}) among {len(ranked)} eligible candidate(s)"
                 )
+                if selected.get("topic_attention", 0.0) > 0:
+                    print(
+                        f"[Trending Topics] {selected['coin']} selected from Square's Trending Topics "
+                        f"{selected.get('topic_hashtags', [])} (24h {float(selected['change']):+.2f}%"
+                        f"{', admitted below the momentum floor' if selected.get('topic_only') else ''})"
+                    )
                 if threshold != strict_threshold:
                     print(
                         f"[Trending] Nothing passed the strict filter; relaxing the momentum "

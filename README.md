@@ -201,44 +201,62 @@ better.
 ### Which coins get picked — and Square attention
 
 Selection is **not random**: the pool is every Binance USDT pair that clears the filters, then one
-composite score decides the order. Randomness exists only in *when* a slot posts (jitter) and *which
-CTA/hook template* is used.
+composite score decides the order. Randomness exists only in *when* a slot posts (jitter) and *which*
+CTA/hook template is used.
 
 ```
 all USDT tickers
   → drop stables, leveraged tokens, trending.exclude_coins
   → keep 24h change >= min_change_percent (5%) and quote volume >= min_volume_usdt
-  → top_n (60) by 24h change
+  → ALSO admit Square Trending Topics coins with |24h change| >= topic_min_abs_change_percent (2%)
+     and the same volume floor (these are appended after the movers, so top_n never drops them)
+  → top_n (60) movers by 24h change
   → drop coins already open or inside the 24h cooldown
   → drop coins that already ran > max_entry_change_percent (15%) — the chase filter
   → composite score → highest score is tried first; a quality rejection moves to the next
 ```
 
 The composite score is `Σ(component × weight)` over `trending.score_weights`
-(momentum 0.24, volatility 0.12, liquidity 0.10, participation 0.10, novelty 0.08,
-tradability 0.25, square_attention 0.11). Weights are **renormalised to 1.0**, so setting one to `0`
-drops that component and rescales the rest rather than shrinking every score.
+(momentum 0.18, volatility 0.08, liquidity 0.06, participation 0.06, novelty 0.06,
+tradability 0.25, square_attention 0.06, trending_topic 0.25). Weights are **renormalised to 1.0**, so
+setting one to `0` drops that component and rescales the rest rather than shrinking every score.
 
-**Square attention** (`bot/square_trending.py`) reads the feeds the Square app itself shows —
-the trending-article list and the hot hashtag list — and totals the views and likes of posts that
-name each candidate coin. Engagement is weighted above raw views (`views + 25 × likes`), cashtags
-count double, and ordinary words that are also tickers (`SHELL`, `THE`, `ONE`, `AT`…) only count when
-written as `$CASHTAG`. Each coin is scored relative to the best-attended coin in the same fetch.
+**Square Trending Topics** (`bot/square_trending.py`, `hot-list` endpoint) is the priority signal. It is
+the list shown at `binance.com/en/square/trends`: ranked topics, each with its view and discussion
+counts and the coins Binance tags on it, with each coin's 24h move. For every tagged coin the bot
+records:
+
+- **Strength of its best topic**, from the Binance rank (0.5), views (0.3) and discussion count (0.2),
+  each normalised within the fetch. A coin named by two or more topics gets +0.1 per extra topic, up
+  to two.
+- Tokenized stocks are never counted (`STOCK_*` markets, `stockCode` set, or non-USDT symbols).
+  Hashtag text is not parsed for tickers: a name such as `#BTCBelow92K` is not split into `BTC`.
+
+**Trending articles** (`v3 … article/list`, `data.vos`) add a second, smaller signal: the views and
+likes of posts that name each coin, with explicit coin tags counted like a cashtag. Engagement is
+weighted above raw views (`views + 25 × likes`). A bare word that is also a ticker (`SHELL`, `THE`,
+`ONE`, `AT`…) counts only as `$CASHTAG`, or when it matches a known tradable symbol.
 
 What it can and cannot do:
 
-- It **cannot** widen the pool. A coin must already pass the momentum, volume, cooldown and chase
-  filters before attention is even looked at, and it never bypasses a setup or quality gate.
+- It **can** admit a topic coin that the 5% mover floor would have excluded, but only when its absolute
+  24h move is at least `topic_min_abs_change_percent`, its volume clears `min_volume_usdt`, and it passes
+  the cooldown, open-trade, chase and setup gates. Quality gates are never bypassed.
+- A coin with a 24h move under the floor that no topic tags is still excluded. Attention never lets an
+  arbitrary quiet coin in.
+- The hot list is a live snapshot of what is trending now. It is not a 24-hour-windowed count, so each
+  cached fetch carries its own timestamp.
 - The official Square OpenAPI is **publish-only**; these are unauthenticated web endpoints and are
   read best-effort. If they change shape, throttle, or block the runner, every coin gets attention 0
   and the ranking falls back to measured data (cached for `trending.square_attention.cache_minutes`,
   30 min). A failed refresh reuses the stale cache instead of failing the run.
 - Turn it off with `trending.square_attention.enabled: false`, or ignore it while keeping the import
-  by setting the `square_attention` weight to `0`.
-- Verify reachability any time with *Actions → Square Trending Probe* (read-only, publishes nothing):
+  by setting the `trending_topic` and `square_attention` weights to `0`.
+- Verify reachability and see the current topic table any time with *Actions → Square Trending Probe*
+  (read-only, publishes nothing), or locally:
 
 ```bash
-python -m bot.square_trending --force    # print the current attention table
+python -m bot.square_trending --force    # print the current Trending Topics and article attention
 ```
 
 ### One-week measurement loop

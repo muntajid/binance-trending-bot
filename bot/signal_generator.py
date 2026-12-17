@@ -79,8 +79,18 @@ def get_trending_coins(
     min_change: float = 5.0,
     min_volume: float = 5_000_000,
     exclude_coins: list[str] | tuple[str, ...] | set[str] | None = None,
+    topic_coins: list[str] | tuple[str, ...] | set[str] | None = None,
+    topic_min_abs_change: float = 2.0,
 ) -> list[dict[str, Any]]:
-    """Return verified USDT movers, excluding configured non-crypto markets."""
+    """Return verified USDT movers, excluding configured non-crypto markets.
+
+    ``topic_coins`` adds coins that Square's Trending Topics tag, even when
+    their 24h move is below ``min_change``. Such a coin is admitted when its
+    absolute move is at least ``topic_min_abs_change`` and it clears the same
+    volume floor. Those extra rows (``topic_only=True``) are appended after the
+    top-``top_n`` movers so truncation never drops them. With no ``topic_coins``
+    the result is exactly the mover list.
+    """
 
     if exclude_coins is None:
         try:
@@ -91,6 +101,11 @@ def get_trending_coins(
     excluded_bases = {
         str(value).upper().strip().removesuffix("USDT")
         for value in (exclude_coins or [])
+        if str(value).strip()
+    }
+    topic_bases = {
+        str(value).upper().strip().removesuffix("USDT")
+        for value in (topic_coins or [])
         if str(value).strip()
     }
 
@@ -129,8 +144,11 @@ def get_trending_coins(
             volume = float(item["quoteVolume"])
             price = float(item["lastPrice"])
 
-            if (not all(math.isfinite(value) for value in (price, change, volume))
-                    or price <= 0 or change < min_change or volume < min_volume):
+            if not all(math.isfinite(value) for value in (price, change, volume)):
+                continue
+            on_movers = change >= min_change
+            on_topics = symbol[:-4] in topic_bases and abs(change) >= topic_min_abs_change
+            if price <= 0 or volume < min_volume or not (on_movers or on_topics):
                 continue
 
             entry_data: dict[str, Any] = {
@@ -138,6 +156,7 @@ def get_trending_coins(
                 "change": change,
                 "volume": volume,
                 "price": price,
+                "topic_only": not on_movers,
             }
             # Optional enrichment for topic scoring; absent on synthetic data.
             for src_key, dst_key in (
@@ -155,8 +174,11 @@ def get_trending_coins(
         except (KeyError, TypeError, ValueError):
             continue
 
-    filtered.sort(key=lambda item: item["change"], reverse=True)
-    return filtered[:top_n]
+    movers = [item for item in filtered if not item["topic_only"]]
+    topic_only = [item for item in filtered if item["topic_only"]]
+    movers.sort(key=lambda item: item["change"], reverse=True)
+    topic_only.sort(key=lambda item: abs(item["change"]), reverse=True)
+    return movers[:top_n] + topic_only
 
 
 # ---------------------------------------------------------------------------
@@ -175,20 +197,22 @@ ANGLE_FAMILIES = (
 )
 
 DEFAULT_TOPIC_WEIGHTS = {
-    "momentum": 0.24,
-    "volatility": 0.12,
-    "liquidity": 0.10,
-    "participation": 0.10,
-    "novelty": 0.08,
+    "momentum": 0.18,
+    "volatility": 0.08,
+    "liquidity": 0.06,
+    "participation": 0.06,
+    "novelty": 0.06,
     # The single most useful measured component: can a setup gate accept this
     # coin at all? Weighted highest so the scorer stops promoting the violent
     # movers the volatility/momentum gates then reject.
     "tradability": 0.25,
-    # Square's own trending feed (see bot/square_trending.py). Reads, not
-    # guesses: the coins Square readers are already engaging with are the
-    # posts that actually get seen. Set to 0 to disable the source entirely
-    # without editing code.
-    "square_attention": 0.11,
+    # Square's trending articles (see bot/square_trending.py): views and likes
+    # of posts that name the coin. Reads, not guesses. Set to 0 to disable.
+    "square_attention": 0.06,
+    # Square's Trending Topics list (/en/square/trends): the topics readers are
+    # discussing right now, with Binance's own coin tags on each. This is the
+    # priority signal, so it carries the second-largest weight.
+    "trending_topic": 0.25,
 }
 
 _NOVELTY_WINDOW_DAYS = 7.0
@@ -252,6 +276,9 @@ def score_trending_candidates(
       that name the coin, relative to the best-attended coin in the fetch.
       Absent or unreachable data means 0 for everyone, which leaves the
       ordering of the measured components untouched.
+    * ``trending_topic`` — strength of the coin's entry in Square's Trending
+      Topics list (rank, views and discussion count, normalised in the fetch),
+      from ``candidate["topic_attention"]``. Same zero-when-absent rule.
 
     Every component derives from fields already fetched from Binance or from
     the local post history: no new network calls, no unverifiable "news".
@@ -337,6 +364,11 @@ def score_trending_candidates(
         except (TypeError, ValueError):
             square_attention_value = 0.0
 
+        try:
+            topic_value = max(0.0, min(1.0, float(candidate.get("topic_attention", 0.0))))
+        except (TypeError, ValueError):
+            topic_value = 0.0
+
         parts = {
             "momentum": _component(change, 50.0),
             "volatility": _component(range_pct, 40.0),
@@ -346,6 +378,7 @@ def score_trending_candidates(
             "novelty": novelty,
             "tradability": tradability,
             "square_attention": square_attention_value,
+            "trending_topic": topic_value,
         }
         total = sum(parts[name] * merged_weights.get(name, 0.0) for name in parts)
         scored.append(

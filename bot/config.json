@@ -64,19 +64,21 @@
     "min_change_fallbacks": [],
     "comment": "Only candidates meeting min_change_percent are considered. An empty min_change_fallbacks means a quiet market produces no signal rather than relaxing into a weak mover. exclude_coins omits tokenized stocks and gold-linked markets from crypto setups.",
     "score_weights": {
-      "momentum": 0.24,
-      "volatility": 0.12,
-      "liquidity": 0.1,
-      "participation": 0.1,
-      "novelty": 0.08,
+      "momentum": 0.18,
+      "volatility": 0.08,
+      "liquidity": 0.06,
+      "participation": 0.06,
+      "novelty": 0.06,
       "tradability": 0.25,
-      "square_attention": 0.11
+      "square_attention": 0.06,
+      "trending_topic": 0.25
     },
-    "score_comment": "Composite topic score: 24h momentum, intraday range, quote volume, trade count, a novelty bonus decaying over 7 days, tradability (1.0 when the move is small enough for the setup gates to accept, else 0), and Square attention (views/likes of live Binance Square trending posts naming the coin, relative to the best-attended coin in the fetch). Tradability carries the largest single weight because scoring the biggest movers highest made the bot select coins its own volatility and momentum gates then rejected - a full run could burn every attempt and publish nothing. Weights are renormalised to 1.0; setting a key to 0 drops that component and rescales the rest.",
+    "score_comment": "Composite topic score: 24h momentum, intraday range, quote volume, trade count, a novelty bonus decaying over 7 days, tradability (1.0 when the move is small enough for the setup gates to accept, else 0), Square attention (views/likes of live Binance Square trending articles naming the coin, relative to the best-attended coin in the fetch), and trending_topic (strength of the coin's entry in Binance Square's Trending Topics list: rank, views and discussion count, with Binance's own coin tags). Tradability and trending_topic carry the largest weights: tradability because scoring the biggest movers highest made the bot select coins its own volatility and momentum gates then rejected, and trending_topic because Trending Topic coins are the attention the bot is meant to follow. Weights sum to 1.0; setting a key to 0 drops that component and rescales the rest.",
     "square_attention": {
       "enabled": true,
       "cache_minutes": 30,
-      "comment": "Reads Binance Square's public trending articles and hot hashtags (the same feeds the Square app shows) to see which coins readers are already engaging with. Read-only and best-effort: the official Square OpenAPI is publish-only, these are unauthenticated web endpoints, and if they change or block the runner the bot falls back to measured data with every coin at 0 attention. It can only promote a coin that already passed the momentum, volume, cooldown and chase filters - it never widens the pool. Set enabled=false to turn it off, or square_attention weight to 0 to ignore it while keeping it imported."
+      "topic_min_abs_change_percent": 2.0,
+      "comment": "Reads two public Binance Square feeds the Square app itself shows: the Trending Topics list (the hot-topic endpoint behind /en/square/trends, which tags each topic with the coins it is about and their 24h move) and the trending articles. Read-only and best-effort: the official Square OpenAPI is publish-only, these are unauthenticated web endpoints, and if they change or block the runner the bot falls back to measured data with every coin at 0 attention. A coin that Trending Topics tags is admitted to the pool even below trending.min_change_percent, provided its absolute 24h move is at least topic_min_abs_change_percent and it clears the volume floor. Every other gate still applies: cooldown, open trades, the chase filter and the setup gates. Set enabled=false to turn it off, or the trending_topic and square_attention weights to 0 to ignore them while keeping the import."
     },
     "exclude_coins": [
       "PAXG",
