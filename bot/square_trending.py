@@ -5,15 +5,21 @@ engaging with are the ones whose posts get seen. Binance's official Square
 OpenAPI is **publish-only** (no read, list or search), but the public web app
 uses unauthenticated ``bapi`` endpoints. This module reads two of them:
 
-* ``v2/public/pgc/hashtag/hot-list``            — trending hashtags/topics
-* ``v3/friendly/pgc/content/article/list?type=1`` — trending articles, whose
-  titles/cashtags name the coins being discussed
+* ``v2/public/pgc/hashtag/hot-list`` — the **Trending Topics** list shown at
+  ``/en/square/trends``. Each entry is a ranked topic (``hashtag``) with its
+  ``viewCount`` and ``contentCount`` and, crucially, Binance's own coin tags in
+  ``preview.tokens`` (symbol, 24h ``priceChange``). The array order is the
+  page's rank order. This is the primary attention source.
+* ``v3/friendly/pgc/content/article/list?type=1`` — trending articles
+  (``data.vos``), whose text, cashtags and ``tradingPairsV2`` tags name coins.
 
 Both are best-effort. If they change, throttle, or get blocked, this module
-returns "no signal" and the bot keeps ranking on its own measured data. The
-attention feed can only *promote* a coin inside the band the trading gates
-already accept — it can never put a coin into the pool that Binance's 24h
-movers did not.
+returns "no signal" and the bot keeps ranking on its own measured data.
+
+Attention is evidence for *ranking*. Topic coins that Binance's 24h movers
+list did not include at the momentum floor are admitted only when their
+absolute 24h move clears ``square_attention.topic_min_abs_change_percent``
+and they still pass the volume, cooldown, chase and setup gates downstream.
 
 Design notes
 ------------
@@ -21,10 +27,14 @@ Design notes
   ticks and a signal retry do not re-hit Square every time.
 * Common English/Chinese words that also happen to be ticker symbols (SHELL,
   THE, ONE, AT, ALL…) are only counted when written as a cashtag (``$ONE``)
-  — a bare "at" in a headline is not a vote for AT.
-* The score component is *relative*: (views of posts naming this coin) /
-  (views of the best coin in the same fetch), so the newest, silliest trending
-  post cannot set the normalisation.
+  — a bare "at" in a headline is not a vote for AT. A bare token is counted
+  only when it matches a known tradable symbol.
+* Topic coins come from Binance's explicit tags, not from parsing hashtag
+  text: a name like ``#BTCBelow92K`` is not split into a ticker.
+* Tokenized stocks (``STOCK_*`` markets, ``stockCode`` set, non-USDT symbols)
+  are never counted as crypto topics.
+* The score components are *relative*: a topic's strength is normalised
+  within the same fetch, so one viral post cannot set the scale for all.
 """
 
 from __future__ import annotations
@@ -78,7 +88,11 @@ _TOKEN_RE = re.compile(r"\b([A-Z][A-Z0-9]{1,9})\b")
 
 _VIEW_KEYS = ("viewCount", "views", "view_count", "readCount", "impressionCount")
 _LIKE_KEYS = ("likeCount", "likes", "like_count")
+_CONTENT_KEYS = ("contentCount", "discussCount", "discussing", "postCount")
 _TITLE_KEYS = ("title", "content", "bodyTextOnly", "summary", "text")
+_HASHTAG_KEYS = ("hashtag", "hashtagName", "tag", "name", "title")
+# Topic list length kept from one fetch (the page itself shows the top 10).
+TOPIC_LIMIT = 20
 
 
 def _utc_now() -> datetime.datetime:
@@ -111,11 +125,15 @@ def _first_text(item: dict[str, Any], keys: Iterable[str]) -> str:
 
 
 def _walk_items(payload: Any) -> list[dict[str, Any]]:
-    """Find the list of post/article dicts inside an unknown bapi envelope.
+    """Find the list of post/topic dicts inside an unknown bapi envelope.
 
     The envelope has changed shape between endpoint versions (``data`` list,
-    ``data.list``, ``data.rows``…), so this looks one and two levels down for
-    the first list of dicts instead of hard-coding one schema.
+    ``data.list``, ``data.vos`` for articles, ``data.data`` for hot topics…),
+    so this looks one and two levels down for the first list of dicts.
+
+    A dict with no list in it is **not** returned as a single item. An earlier
+    version did that, and the article envelope then counted as one "article"
+    with no coins, so the feed looked alive while carrying nothing.
     """
 
     if isinstance(payload, list):
@@ -127,12 +145,142 @@ def _walk_items(payload: Any) -> list[dict[str, Any]]:
         if isinstance(child, list):
             return [item for item in child if isinstance(item, dict)]
         if isinstance(child, dict):
-            for inner_key in ("list", "rows", "items", "data"):
+            for inner_key in ("vos", "list", "rows", "items", "data"):
                 inner = child.get(inner_key)
                 if isinstance(inner, list):
                     return [item for item in inner if isinstance(item, dict)]
-            return [child]
+            return []
     return []
+
+
+def _hashtag_name(item: dict[str, Any]) -> str:
+    """Topic name without the leading ``#``/``$``. ``hashtag`` is the live key."""
+
+    for key in _HASHTAG_KEYS:
+        value = item.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip().lstrip("#$")
+    return ""
+
+
+def _signed_float(value: Any) -> float | None:
+    """A percent string such as ``"-0.22"``; ``None`` when it is missing."""
+
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def coin_tags(item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Binance's own coin tags on a topic or article, as crypto USDT markets only.
+
+    Reads ``preview.tokens`` (Trending Topics) and ``tradingPairsV2`` /
+    ``tradingPairs`` (articles). Tokenized stocks are skipped: their market is
+    ``STOCK_*``, they carry a ``stockCode``, or their symbol is not a USDT pair.
+    """
+
+    candidates: list[Any] = []
+    preview = item.get("preview")
+    if isinstance(preview, dict) and isinstance(preview.get("tokens"), list):
+        candidates.extend(preview["tokens"])
+    for key in ("tradingPairsV2", "tradingPairs"):
+        if isinstance(item.get(key), list):
+            candidates.extend(item[key])
+
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for token in candidates:
+        if not isinstance(token, dict):
+            continue
+        symbol = str(token.get("symbol") or "").upper().strip()
+        market = str(token.get("marketV2") or token.get("market") or "").upper()
+        if not symbol.endswith("USDT") or market.startswith("STOCK") or token.get("stockCode"):
+            continue
+        coin = symbol.removesuffix("USDT")
+        if not coin or coin in seen:
+            continue
+        seen.add(coin)
+        rows.append(
+            {
+                "coin": coin,
+                "symbol": symbol,
+                "change": _signed_float(token.get("priceChange")),
+            }
+        )
+    return rows
+
+
+def parse_topics(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ranked Trending Topics. ``rank`` is the position in the Binance list."""
+
+    topics: list[dict[str, Any]] = []
+    for position, item in enumerate(items[:TOPIC_LIMIT], start=1):
+        name = _hashtag_name(item)
+        if not name:
+            continue
+        topics.append(
+            {
+                "rank": position,
+                "hashtag": name,
+                "views": _first_number(item, _VIEW_KEYS),
+                "content_count": _first_number(item, _CONTENT_KEYS),
+                "coins": coin_tags(item),
+            }
+        )
+    return topics
+
+
+def summarize_topics(topics: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Per-coin topic attention from the ranked Trending Topics.
+
+    A topic's strength blends three signals, each normalised inside this fetch:
+    its Binance rank (0.5), its views (0.3) and its discussion count (0.2).
+    A coin takes its strongest topic, plus 0.1 for each further topic up to
+    two, because a coin that several trending topics name is more contested.
+    The hot list is a live snapshot of what is trending now, not a
+    24-hour-windowed count, so each fetch carries its own timestamp.
+    """
+
+    count = len(topics)
+    if count == 0:
+        return {}
+    max_views = max((float(t["views"]) for t in topics), default=0.0)
+    max_content = max((float(t["content_count"]) for t in topics), default=0.0)
+
+    coins: dict[str, dict[str, Any]] = {}
+    for topic in topics:
+        rank_norm = (count - topic["rank"] + 1) / count
+        views_norm = float(topic["views"]) / max_views if max_views > 0 else 0.0
+        content_norm = float(topic["content_count"]) / max_content if max_content > 0 else 0.0
+        strength = 0.5 * rank_norm + 0.3 * views_norm + 0.2 * content_norm
+        for tag in topic["coins"]:
+            row = coins.setdefault(
+                tag["coin"],
+                {
+                    "symbol": tag["symbol"],
+                    "change": tag["change"] or 0.0,
+                    "strength": 0.0,
+                    "topics": 0,
+                    "best_rank": topic["rank"],
+                    "views": 0.0,
+                    "content_count": 0.0,
+                    "hashtags": [],
+                },
+            )
+            row["topics"] += 1
+            row["best_rank"] = min(row["best_rank"], topic["rank"])
+            row["strength"] = max(row["strength"], strength)
+            row["views"] += float(topic["views"])
+            row["content_count"] += float(topic["content_count"])
+            if len(row["hashtags"]) < 3:
+                row["hashtags"].append("#" + topic["hashtag"])
+
+    for row in coins.values():
+        bonus = 0.1 * min(2, row["topics"] - 1)
+        row["topic_attention"] = round(min(1.0, row["strength"] + bonus), 4)
+    return coins
 
 
 def _get_json(url: str, *, params: dict[str, Any] | None = None) -> Any | None:
@@ -177,7 +325,9 @@ def extract_coin_mentions(
         coin = raw.upper()
         if coin in _AMBIGUOUS_TICKERS or len(coin) < 3:
             continue
-        if tradable and coin not in tradable:
+        # A bare word only counts against a known tradable symbol. With no
+        # symbol list at all, nothing bare is counted (cashtags still are).
+        if not tradable or coin not in tradable:
             continue
         mentions[coin] = mentions.get(coin, 0) + 1
     return mentions
@@ -214,6 +364,10 @@ def summarize_attention(
             if part
         )
         found = extract_coin_mentions(text, tradable_set)
+        # Binance's own coin tags on the post are explicit intent, like a cashtag.
+        for tag in coin_tags(item):
+            if not tradable_set or tag["coin"] in tradable_set:
+                found[tag["coin"]] = found.get(tag["coin"], 0) + 2
         if not found:
             continue
         views = _first_number(item, _VIEW_KEYS)
@@ -222,13 +376,12 @@ def summarize_attention(
             bump(coin, views=views, likes=likes, mentions=weight)
 
     for tag in hashtags:
-        name = str(
-            tag.get("hashtagName")
-            or tag.get("tag")
-            or tag.get("name")
-            or tag.get("title")
-            or ""
-        ).strip().lstrip("#$")
+        # Hashtag names only count against a known symbol list. Without one a
+        # name such as #BTCXmasOrDip would be read as a coin called BTCXMASORDIP.
+        # Topic coins come from Binance's explicit tags (see summarize_topics).
+        if not tradable_set:
+            break
+        name = _hashtag_name(tag)
         if not name:
             continue
         found = extract_coin_mentions(f"${name}" if name.isalnum() else name, tradable_set)
@@ -251,7 +404,12 @@ def fetch_square_attention(
     tradable: Iterable[str] | None = None,
     pages: int = MAX_PAGES,
 ) -> dict[str, Any]:
-    """Fetch trending articles + hashtags, return the aggregated attention map."""
+    """Fetch Trending Topics and trending articles; return the attention payload.
+
+    ``coins`` is the article/hashtag mention map (as before). ``topics`` is the
+    per-coin Trending Topics map, built from Binance's own coin tags, and it
+    needs no tradable set: the tags already say which markets a topic is about.
+    """
 
     articles: list[dict[str, Any]] = []
     for page in range(1, max(1, pages) + 1):
@@ -267,18 +425,29 @@ def fetch_square_attention(
             break
         time.sleep(0.5)  # be a polite reader
 
-    hashtags = _walk_items(_get_json(SQUARE_HASHTAG_URL))
+    hot_items = _walk_items(_get_json(SQUARE_HASHTAG_URL))
+    topic_list = parse_topics(hot_items)
+    topics = summarize_topics(topic_list)
 
-    if not articles and not hashtags:
+    if not articles and not topic_list:
         return {}
 
-    coins = summarize_attention(articles, hashtags, tradable=tradable)
+    coins = summarize_attention(articles, hot_items, tradable=tradable)
     return {
         "fetched_utc": _utc_now().isoformat(),
         "articles_seen": len(articles),
-        "hashtags_seen": len(hashtags),
+        "hashtags_seen": len(hot_items),
+        "topics_seen": len(topic_list),
         "coins": coins,
+        "topics": topics,
+        "topic_list": topic_list,
     }
+
+
+def _payload_parts(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    coins = payload.get("coins") if isinstance(payload.get("coins"), dict) else {}
+    topics = payload.get("topics") if isinstance(payload.get("topics"), dict) else {}
+    return coins, topics
 
 
 def load_attention(
@@ -288,8 +457,13 @@ def load_attention(
     force_refresh: bool = False,
     cache_file: Path | str | None = None,
     fetcher: Callable[..., dict[str, Any]] | None = None,
+    topics_out: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, float]]:
     """Return ``{coin: attention}``, using a disk cache younger than the TTL.
+
+    When ``topics_out`` is a dict, the per-coin Trending Topics map is written
+    into it. Keeping that as an out-parameter means the coin-mention return
+    value and its callers are unchanged.
 
     Never raises. An unavailable Square endpoint degrades to an empty map,
     which makes every coin's attention component 0 and leaves the existing
@@ -298,6 +472,12 @@ def load_attention(
 
     path = Path(cache_file or CACHE_FILE)
     now = _utc_now()
+
+    def _emit(payload: dict[str, Any]) -> dict[str, dict[str, float]]:
+        coins, topics = _payload_parts(payload)
+        if isinstance(topics_out, dict):
+            topics_out.update(topics)
+        return coins
 
     def _read_cache() -> dict[str, Any] | None:
         try:
@@ -312,8 +492,14 @@ def load_attention(
             age_minutes = (now - datetime.datetime.fromisoformat(cached["fetched_utc"])).total_seconds() / 60
         except (KeyError, TypeError, ValueError):
             age_minutes = math.inf
-        if 0 <= age_minutes <= max_age_minutes and isinstance(cached.get("coins"), dict):
-            return cached["coins"]
+        # A cache written before Trending Topics existed has no "topics" key;
+        # treat it as stale so the first run after the upgrade refetches.
+        if (
+            0 <= age_minutes <= max_age_minutes
+            and isinstance(cached.get("coins"), dict)
+            and "topics" in cached
+        ):
+            return _emit(cached)
 
     fetch = fetcher or fetch_square_attention
     try:
@@ -327,7 +513,10 @@ def load_attention(
             "fetched_utc": fresh.get("fetched_utc") or now.isoformat(),
             "articles_seen": fresh.get("articles_seen", 0),
             "hashtags_seen": fresh.get("hashtags_seen", 0),
+            "topics_seen": fresh.get("topics_seen", 0),
             "coins": fresh["coins"],
+            "topics": fresh.get("topics") if isinstance(fresh.get("topics"), dict) else {},
+            "topic_list": fresh.get("topic_list") if isinstance(fresh.get("topic_list"), list) else [],
         }
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -336,11 +525,11 @@ def load_attention(
             tmp.replace(path)
         except OSError as exc:
             print(f"[Square Trending] could not cache attention ({exc})")
-        return fresh["coins"]
+        return _emit(cached_out)
 
     if cached and isinstance(cached.get("coins"), dict):
         print("[Square Trending] refresh produced nothing; reusing stale cache")
-        return cached["coins"]
+        return _emit(cached)
     return {}
 
 
@@ -376,6 +565,34 @@ def label_attention(
     return labelled
 
 
+def label_topics(
+    candidates: list[dict[str, Any]], topics: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Annotate candidates with ``topic_attention`` (0..1) and their topic tags.
+
+    The value is already normalised inside the fetch (see ``summarize_topics``),
+    so it needs no further scaling here.
+    """
+
+    labelled: list[dict[str, Any]] = []
+    for row in candidates:
+        coin = str(row.get("coin", "")).upper().strip()
+        stats = (topics or {}).get(coin) or {}
+        try:
+            strength = max(0.0, min(1.0, float(stats.get("topic_attention", 0.0))))
+        except (TypeError, ValueError):
+            strength = 0.0
+        labelled.append(
+            {
+                **row,
+                "topic_attention": strength,
+                "topic_hashtags": list(stats.get("hashtags", []))[:3],
+                "topic_rank": stats.get("best_rank"),
+            }
+        )
+    return labelled
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI: print (and optionally save) the current Square attention table.
 
@@ -392,11 +609,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--top", type=int, default=15, help="rows to print (default 15)")
     args = parser.parse_args(argv)
 
+    topics: dict[str, dict[str, Any]] = {}
     if args.force:
         data = fetch_square_attention()
+        topics = data.get("topics") or {}
     else:
-        coins = load_attention()
-        data = {"coins": coins}
+        topic_box: dict[str, dict[str, Any]] = {}
+        coins = load_attention(topics_out=topic_box)
+        data = {"coins": coins, "topics": topic_box}
+        topics = topic_box
 
     if args.json_path:
         Path(args.json_path).write_text(
@@ -406,8 +627,19 @@ def main(argv: list[str] | None = None) -> int:
     coins = data.get("coins") or {}
     print(f"articles seen: {data.get('articles_seen', 'cached')}")
     print(f"hashtags seen: {data.get('hashtags_seen', 'cached')}")
-    if not coins:
-        print("::warning::No coin mentions found. The endpoint may be blocked or its "
+    print(f"trending topics seen: {data.get('topics_seen', 'cached')}")
+    if topics:
+        print(f"{'topic coin':<12}{'strength':>10}{'topics':>8}{'best rank':>11}  hashtags")
+        for coin, row in sorted(
+            topics.items(), key=lambda kv: kv[1].get("topic_attention", 0.0), reverse=True
+        )[: max(1, args.top)]:
+            print(
+                f"{coin:<12}{row.get('topic_attention', 0.0):>10.3f}"
+                f"{int(row.get('topics', 0)):>8}{str(row.get('best_rank', '-')):>11}  "
+                + " ".join(row.get("hashtags", []))
+            )
+    if not coins and not topics:
+        print("::warning::No coin mentions or Trending Topics found. The endpoint may be blocked or its "
               "response shape may have changed; the bot degrades to no attention.")
         return 0
 
