@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-17",
   "rotation_started_utc": "2026-12-17T02:25:54.681190+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 10,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #5 (10:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T13:01:15.002685+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43716703783",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ONE"
-    },
     {
       "slot": 11,
       "type": "rapid_alert",
@@ -3446,11 +3430,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "WLD"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-17T23:21:51.017219+00:00",
+      "day_utc": "2026-12-17",
+      "run_id": "50182018059",
+      "rotation": 36,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "MUB"
     }
   ],
   "rotations": 35,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-17T19:23:06.517240+00:00",
+  "updated_utc": "2026-12-17T23:21:51.017239+00:00",
   "previous_day": {
     "day_utc": "2026-12-16",
     "published": 4,
