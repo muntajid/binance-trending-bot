@@ -3,7 +3,6 @@
   "day_utc": "2026-12-18",
   "rotation_started_utc": "2026-12-18T03:20:53.420258+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 12,
-      "type": "meme_community",
-      "name": "Trader Psychology & Community Meme (12:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T15:00:58.084174+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43727415635",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null
-    },
     {
       "slot": 13,
       "type": "explained_setup",
@@ -3450,11 +3435,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "published_utc": "2026-12-18T07:41:42.416827+00:00",
+      "day_utc": "2026-12-18",
+      "run_id": "50250039529",
+      "rotation": 37,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ZEC"
     }
   ],
   "rotations": 36,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-18T03:21:29.472529+00:00",
+  "updated_utc": "2026-12-18T07:41:42.416853+00:00",
   "previous_day": {
     "day_utc": "2026-12-17",
     "published": 6,
