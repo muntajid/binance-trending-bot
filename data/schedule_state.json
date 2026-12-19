@@ -3,25 +3,10 @@
   "day_utc": "2026-12-19",
   "rotation_started_utc": "2026-12-19T04:46:14.900481+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 21,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #10 (21:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T00:01:15.100859+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43777819359",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "KORUB"
-    },
     {
       "slot": 22,
       "type": "rapid_alert",
@@ -3447,11 +3432,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-19T21:46:53.104306+00:00",
+      "day_utc": "2026-12-19",
+      "run_id": "50543636718",
+      "rotation": 38,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "SOL"
     }
   ],
   "rotations": 37,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-19T17:36:00.514781+00:00",
+  "updated_utc": "2026-12-19T21:46:53.104331+00:00",
   "previous_day": {
     "day_utc": "2026-12-18",
     "published": 5,
