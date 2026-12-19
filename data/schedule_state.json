@@ -3,7 +3,6 @@
   "day_utc": "2026-12-19",
   "rotation_started_utc": "2026-12-19T04:46:14.900481+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 18,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #9 (18:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T21:01:15.766310+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43761194633",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ASTER"
-    },
     {
       "slot": 19,
       "type": "explained_setup",
@@ -3450,11 +3435,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "published_utc": "2026-12-19T09:11:15.957861+00:00",
+      "day_utc": "2026-12-19",
+      "run_id": "50469154642",
+      "rotation": 38,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ANTB"
     }
   ],
   "rotations": 37,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-19T04:46:34.879992+00:00",
+  "updated_utc": "2026-12-19T09:11:15.957884+00:00",
   "previous_day": {
     "day_utc": "2026-12-18",
     "published": 5,
