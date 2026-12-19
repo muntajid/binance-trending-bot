@@ -3,27 +3,12 @@
   "day_utc": "2026-12-19",
   "rotation_started_utc": "2026-12-19T04:46:14.900481+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 19,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #9 (19:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-15T22:01:12.502428+00:00",
-      "day_utc": "2026-11-15",
-      "run_id": "43766788576",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "XRP"
-    },
     {
       "slot": 20,
       "type": "rapid_alert",
@@ -3449,11 +3434,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ANTB"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-12-19T13:26:14.636379+00:00",
+      "day_utc": "2026-12-19",
+      "run_id": "50492839140",
+      "rotation": 38,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "BTC"
     }
   ],
   "rotations": 37,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-19T09:11:15.957884+00:00",
+  "updated_utc": "2026-12-19T13:26:14.636395+00:00",
   "previous_day": {
     "day_utc": "2026-12-18",
     "published": 5,
