@@ -1,24 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-20",
-  "rotation_started_utc": "2026-12-19T04:46:14.900481+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-20T06:10:52.720445+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 23,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #11 (23:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T02:01:13.525077+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43789517389",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SUI"
-    },
     {
       "slot": 0,
       "type": "market_overview",
@@ -3444,11 +3436,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ENA"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-20T06:11:13.503582+00:00",
+      "day_utc": "2026-12-20",
+      "run_id": "50589658371",
+      "rotation": 39,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 37,
+  "rotations": 38,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-20T02:06:42.472234+00:00",
+  "updated_utc": "2026-12-20T06:11:13.503606+00:00",
   "previous_day": {
     "day_utc": "2026-12-19",
     "published": 6,
@@ -3463,8 +3469,8 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 37,
-    "started_utc": "2026-12-18T03:20:53.420258+00:00",
+    "rotation": 38,
+    "started_utc": "2026-12-19T04:46:14.900481+00:00",
     "extras": 0,
     "published": 6,
     "skipped": 0,
