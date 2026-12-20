@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-20",
   "rotation_started_utc": "2026-12-19T04:46:14.900481+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 22,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #11 (22:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T01:01:08.362463+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43783672611",
-      "rotation": 5,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SOXLB"
-    },
     {
       "slot": 23,
       "type": "explained_setup",
@@ -3446,11 +3430,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "SOL"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-20T02:06:42.472196+00:00",
+      "day_utc": "2026-12-20",
+      "run_id": "50568379333",
+      "rotation": 38,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ENA"
     }
   ],
   "rotations": 37,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-20T00:26:15.549025+00:00",
+  "updated_utc": "2026-12-20T02:06:42.472234+00:00",
   "previous_day": {
     "day_utc": "2026-12-19",
     "published": 6,
