@@ -3,25 +3,10 @@
   "day_utc": "2026-12-20",
   "rotation_started_utc": "2026-12-20T06:10:52.720445+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 3,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #2 (03:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T06:01:22.422493+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43813854238",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "MSTRB"
-    },
     {
       "slot": 4,
       "type": "explained_setup",
@@ -3447,11 +3432,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-20T23:02:00.957870+00:00",
+      "day_utc": "2026-12-20",
+      "run_id": "50691894361",
+      "rotation": 39,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "INIT"
     }
   ],
   "rotations": 38,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-20T18:41:14.511653+00:00",
+  "updated_utc": "2026-12-20T23:02:00.957896+00:00",
   "previous_day": {
     "day_utc": "2026-12-19",
     "published": 6,
