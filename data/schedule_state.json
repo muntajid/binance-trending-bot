@@ -3,26 +3,11 @@
   "day_utc": "2026-12-20",
   "rotation_started_utc": "2026-12-20T06:10:52.720445+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (02:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T05:01:12.602229+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43807445874",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ADA"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3448,11 +3433,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "BTC"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-20T18:41:14.511625+00:00",
+      "day_utc": "2026-12-20",
+      "run_id": "50664547317",
+      "rotation": 39,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 38,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-20T14:36:24.578982+00:00",
+  "updated_utc": "2026-12-20T18:41:14.511653+00:00",
   "previous_day": {
     "day_utc": "2026-12-19",
     "published": 6,
