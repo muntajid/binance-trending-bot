@@ -3,27 +3,12 @@
   "day_utc": "2026-12-20",
   "rotation_started_utc": "2026-12-20T06:10:52.720445+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 1,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #1 (01:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T04:01:06.282522+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43801431396",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "GLMR"
-    },
     {
       "slot": 2,
       "type": "explained_setup",
@@ -3449,11 +3434,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "STRK"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2026-12-20T14:36:24.578957+00:00",
+      "day_utc": "2026-12-20",
+      "run_id": "50638248510",
+      "rotation": 39,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "BTC"
     }
   ],
   "rotations": 38,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-20T10:21:43.324320+00:00",
+  "updated_utc": "2026-12-20T14:36:24.578982+00:00",
   "previous_day": {
     "day_utc": "2026-12-19",
     "published": 6,
