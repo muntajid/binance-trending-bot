@@ -1,5 +1,9 @@
 # Signal Quality Overhaul
 
+> **Superseded (target geometry only):** the fast-target rules described here were replaced by the
+> standard-target model in [STANDARD_TP_MODEL.md](STANDARD_TP_MODEL.md). The gates that decide
+> *which* setups are taken are unchanged; the target and stop distances are not.
+
 **Branch:** `arena/70453138-binance-trending-bot` · **Commit:** `b0eb746` · **Tests:** 174 pass
 
 ---

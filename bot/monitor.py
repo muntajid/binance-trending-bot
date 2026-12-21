@@ -547,11 +547,11 @@ def _close_trade_on_tp1(
 ) -> None:
     """Bank the position at TP1 and close the setup as a win.
 
-    The high-win-rate model this repo now trades is a fast first target and
-    a wide stop: TP1 sits ~0.4 ATR away while the stop is ~0.83 ATR away.
-    Holding through TP1 to TP2 means giving back the whole banked move on
-    the (far more frequent) stop-out, which is exactly what produced the
-    old 26% TP2 / 72% SL split.
+    The model this repo trades now sets a standard first target (0.9-1.6 ATR,
+    never under 1.2% of price) with a stop sized from that target, so TP1 is
+    the level a reader is actually happy to bank. The old ledger shows what
+    holding past a first target costs: TP2 was hit 26% of the time against a
+    72% stop-out rate, which is why TP1 - not TP2 - closes the trade.
 
     So TP1 is the exit. The trade closes as ``TP1_HIT`` and the monitor
     posts the target-hit card once. ``tp2`` and ``sl`` stay in the record

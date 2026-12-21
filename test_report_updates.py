@@ -92,27 +92,31 @@ class DraftQualityTests(unittest.TestCase):
             sg.generate_signal_with_groq("ETH", 100, 6, "BTC")
         self.assertEqual(client.chat.completions.create.call_count, 2)
 
-    def test_far_targets_are_repaired_into_a_fast_target_and_wide_stop(self):
-        # A 4.5-ATR first target is the old "swing without a swing stop"
-        # shape; it must be repaired into a fast TP1 with a noise-proof stop.
+    def test_swing_targets_are_repaired_into_a_standard_target_and_stop(self):
+        # A 4.5-ATR first target is a swing without a swing stop; it must be
+        # repaired into a standard 0.9-1.6 ATR target the reader can bank.
         signal = normalize(draft(tp1=109, tp2=118, sl=98,
                                  risk_management={"risk_reward": 99, "position_sizing": "all in"}))
         distance_atr = abs(signal["tp1"] - 100) / 2.0
-        self.assertLessEqual(distance_atr, 0.5 + 1e-9)
-        self.assertGreaterEqual(distance_atr, 0.3 - 1e-9)
-        self.assertGreaterEqual(abs(100 - signal["sl"]) / 2.0, 0.65 - 1e-9)
+        self.assertLessEqual(distance_atr, 1.6 + 1e-9)
+        self.assertGreaterEqual(distance_atr, 0.9 - 1e-9)
+        self.assertGreaterEqual(abs(signal["tp1"] - 100) / 100, 0.012 - 1e-9)
+        self.assertGreaterEqual(abs(100 - signal["sl"]) / 2.0, 0.75 - 1e-9)
         self.assertGreaterEqual(
-            abs(signal["tp2"] - 100) / abs(100 - signal["sl"]), 1.2 - 1e-9
+            abs(signal["tp1"] - 100) / abs(100 - signal["sl"]), 1.1 - 1e-9
+        )
+        self.assertGreaterEqual(
+            abs(signal["tp2"] - 100) / abs(100 - signal["sl"]), 2.2 - 1e-9
         )
         self.assertNotIn("all in", str(signal["risk_management"]))
 
     def test_targets_outside_the_atr_window_are_rejected(self):
-        # Too far: TP1 3 ATR away cannot be repaired into a scalp that the
-        # gates would also accept, so the setup is skipped, not stretched.
-        with mock.patch.object(sg, "_derive_levels", return_value=(106, 108, 95)):
+        # Too far: TP1 3.5 ATR away with a 2.5 ATR stop cannot be repaired
+        # into a setup the gates accept, so it is skipped, not stretched.
+        with mock.patch.object(sg, "_derive_levels", return_value=(107, 112, 95)):
             with self.assertRaisesRegex(sg.SignalQualityError, "ATR"):
                 normalize(draft(tp1=106, tp2=108, sl=95))
-        # Too close: a TP1 inside a fifth of an ATR pays for nothing.
+        # Too close: a 0.1 ATR TP1 behind a 0.05 ATR stop pays for nothing.
         with mock.patch.object(sg, "_derive_levels", return_value=(100.2, 101, 99.9)):
             with self.assertRaisesRegex(sg.SignalQualityError, "ATR"):
                 normalize(draft(tp1=100.2, tp2=101, sl=99.9))
@@ -318,6 +322,7 @@ class EngineReportTests(unittest.TestCase, TempStateMixin):
             mock.patch.object(main_signal, "generate_signal_with_groq", side_effect=[sg.SignalQualityError("RR failed"), good]) as generate,
             mock.patch.object(main_signal, "generate_single_chart", return_value="chart.png") as chart,
             mock.patch.object(main_signal, "validate_chart", return_value=True),
+            mock.patch.object(main_signal, "load_attention", return_value={}),
             mock.patch.object(main_signal, "save_active", return_value={"trade_id": "good"}) as save,
             mock.patch.object(main_signal, "record_posted", return_value="stamp") as posted,
         ):
@@ -337,6 +342,7 @@ class EngineReportTests(unittest.TestCase, TempStateMixin):
             mock.patch.object(main_signal, "get_live_price", return_value=100),
             mock.patch.object(main_signal, "generate_signal_with_groq", side_effect=sg.SignalQualityError("RR failed")) as generate,
             mock.patch.object(main_signal, "generate_single_chart") as chart,
+            mock.patch.object(main_signal, "load_attention", return_value={}),
             mock.patch.object(main_signal, "save_active") as save,
             mock.patch.object(main_signal, "record_posted") as posted,
             self.assertRaises(main_signal.NoPostableSignal),
