@@ -1,24 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-21",
-  "rotation_started_utc": "2026-12-20T06:10:52.720445+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-21T07:45:56.891129+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 5,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #3 (05:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T08:01:24.272425+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43827831418",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "FF"
-    },
     {
       "slot": 6,
       "type": "explained_setup",
@@ -3446,11 +3438,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. LUNA: No rule-based direction consensus for LUNA: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=56.05815831987076 vwap=0.030352912172341553 price=0.0292 min_votes=2 | ETH: No rule-based direction consensus for ETH: {'1h_trend': 0, '4h_trend': 0, 'rsi': -1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=34.635930786203645 vwap=1492.1303216929143 price=1510.86 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 2 in cooldown, 1 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-21T07:46:13.851791+00:00",
+      "day_utc": "2026-12-21",
+      "run_id": "50753919726",
+      "rotation": 40,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 38,
+  "rotations": 39,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-21T03:21:32.813949+00:00",
+  "updated_utc": "2026-12-21T07:46:13.851824+00:00",
   "previous_day": {
     "day_utc": "2026-12-20",
     "published": 6,
@@ -3465,14 +3471,14 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 38,
-    "started_utc": "2026-12-19T04:46:14.900481+00:00",
+    "rotation": 39,
+    "started_utc": "2026-12-20T06:10:52.720445+00:00",
     "extras": 0,
-    "published": 6,
-    "skipped": 0,
+    "published": 5,
+    "skipped": 1,
     "by_type": {
       "market_overview": 1,
-      "explained_setup": 4,
+      "explained_setup": 3,
       "meme_community": 1
     },
     "unpublished": []
