@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-21",
   "rotation_started_utc": "2026-12-20T06:10:52.720445+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 4,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #2 (04:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T07:01:11.819518+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43820704028",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SHELL"
-    },
     {
       "slot": 5,
       "type": "rapid_alert",
@@ -3446,11 +3430,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": "INIT"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "started_utc": "2026-12-21T03:20:53.472314+00:00",
+      "run_id": "50720460205",
+      "rotation": 39,
+      "published_utc": null,
+      "resolved_utc": "2026-12-21T03:21:32.813920+00:00",
+      "day_utc": "2026-12-21",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. LUNA: No rule-based direction consensus for LUNA: {'1h_trend': 0, '4h_trend': 0, 'rsi': 1, 'vwap_side': -1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=56.05815831987076 vwap=0.030352912172341553 price=0.0292 min_votes=2 | ETH: No rule-based direction consensus for ETH: {'1h_trend': 0, '4h_trend': 0, 'rsi': -1, 'vwap_side': 1} | inputs: 1h_trend='sideways' 4h_trend='sideways' rsi=34.635930786203645 vwap=1492.1303216929143 price=1510.86 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 5 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 2 in cooldown, 1 already ran >15% (chase filter)"
     }
   ],
   "rotations": 38,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-21T00:10:15.798392+00:00",
+  "updated_utc": "2026-12-21T03:21:32.813949+00:00",
   "previous_day": {
     "day_utc": "2026-12-20",
     "published": 6,
