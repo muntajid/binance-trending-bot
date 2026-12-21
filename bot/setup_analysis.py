@@ -12,7 +12,7 @@ questions and it is easy to fool yourself with just one:
 
 ``tp1`` win
     TP1 was reached at any point (including before a later stop). This is
-    what the bot now banks, because the position is closed at TP1.
+    what the bot banks, because the position is closed at TP1.
 
 ``tp2`` win
     The trade ran all the way to TP2. Reported for history: it is the old
@@ -44,6 +44,12 @@ BUCKETS: tuple[tuple[float, float, str], ...] = (
     (1.0, 1.5, "TP1 1.0-1.5 ATR"),
     (1.5, 2.5, "TP1 1.5-2.5 ATR"),
     (2.5, float("inf"), "TP1 > 2.5 ATR"),
+)
+TP1_PERCENT_BUCKETS: tuple[tuple[float, float, str], ...] = (
+    (0.0, 1.0, "TP1 < 1% (scalp)"),
+    (1.0, 2.0, "TP1 1-2% (standard)"),
+    (2.0, 3.5, "TP1 2-3.5% (standard)"),
+    (3.5, float("inf"), "TP1 > 3.5% (swing)"),
 )
 CHANGE_BUCKETS: tuple[tuple[float, float, str], ...] = (
     (0.0, 10.0, "24h change 5-10%"),
@@ -158,18 +164,21 @@ def summarize(rows: list[tuple[dict[str, Any], dict[str, float]]], partial: floa
 
 
 GATE_PRESETS: dict[str, Callable[[dict[str, float]], bool]] = {
-    "old gates (TP1 >= 0.6 ATR, 1:1 RR)": lambda f: f["tp1_atr"] >= 0.6 and f["rr1"] >= 1.0,
-    "shipped gates (TP1<=0.5 ATR, <=15%, stop>=0.65, ATR<=4%)": lambda f: (
-        f["tp1_atr"] <= 0.5
+    "old fast target (TP1<=0.5 ATR, <=1.2%, stop>=0.65)": lambda f: (
+        f["tp1_atr"] <= 0.5 and f["tp1_pct"] <= 1.2 and f["stop_atr"] >= 0.65
+    ),
+    "standard target (>=1.2%, RR>=1.1, stop 0.75-2.2 ATR, <=15%, ATR<=4%)": lambda f: (
+        f["tp1_pct"] >= 1.2
+        and f["rr1"] >= 1.1
+        and 0.75 <= f["stop_atr"] <= 2.2
         and f["change"] <= 15.0
-        and f["stop_atr"] >= 0.65
         and f["atr_pct"] <= 4.0
     ),
-    "shipped minus stop floor": lambda f: (
-        f["tp1_atr"] <= 0.5 and f["change"] <= 15.0 and f["atr_pct"] <= 4.0
+    "standard target without the momentum cap": lambda f: (
+        f["tp1_pct"] >= 1.2 and f["rr1"] >= 1.1 and 0.75 <= f["stop_atr"] <= 2.2
     ),
-    "strictest (TP1 <= 0.5 ATR, <=1.2%, <=15%)": lambda f: (
-        f["tp1_atr"] <= 0.5 and f["tp1_pct"] <= 1.2 and f["change"] <= 15.0
+    "wider standard (>=2%, RR>=1.1)": lambda f: (
+        f["tp1_pct"] >= 2.0 and f["rr1"] >= 1.1 and f["atr_pct"] <= 4.0
     ),
 }
 
@@ -185,11 +194,13 @@ def analyze(closed: list[dict[str, Any]], partial: float = 1.0) -> dict[str, Any
         analyzed.append((trade, features))
 
     by_tp1_atr: dict[str, list] = defaultdict(list)
+    by_tp1_percent: dict[str, list] = defaultdict(list)
     by_change: dict[str, list] = defaultdict(list)
     by_stop_atr: dict[str, list] = defaultdict(list)
     by_volatility: dict[str, list] = defaultdict(list)
     for row in analyzed:
         by_tp1_atr[_bucket(row[1]["tp1_atr"], BUCKETS)].append(row)
+        by_tp1_percent[_bucket(row[1]["tp1_pct"], TP1_PERCENT_BUCKETS)].append(row)
         by_change[_bucket(row[1]["change"], CHANGE_BUCKETS)].append(row)
         by_volatility[
             "ATR < 1.5% of price"
@@ -219,6 +230,11 @@ def analyze(closed: list[dict[str, Any]], partial: float = 1.0) -> dict[str, Any
             label: summarize(by_tp1_atr[label], partial)
             for _, _, label in BUCKETS
             if by_tp1_atr.get(label)
+        },
+        "by_tp1_percent": {
+            label: summarize(by_tp1_percent[label], partial)
+            for _, _, label in TP1_PERCENT_BUCKETS
+            if by_tp1_percent.get(label)
         },
         "by_change": {
             label: summarize(by_change[label], partial)
@@ -297,6 +313,7 @@ def main() -> None:
 
     if not args.gates:
         _print_table("Win rate by TP1 distance (ATR)", report["by_tp1_atr"])
+        _print_table("Win rate by TP1 distance (%)", report["by_tp1_percent"])
         _print_table("Win rate by 24h change at entry", report["by_change"])
         _print_table("Win rate by stop distance (ATR)", report["by_stop_atr"])
         _print_table("Win rate by volatility regime", report["by_volatility"])

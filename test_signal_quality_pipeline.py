@@ -157,10 +157,11 @@ class SignalNormalizationTests(unittest.TestCase):
         self.assertTrue(derived["sl"] < 100 < derived["tp1"] < derived["tp2"])
 
         # String levels with currency noise are coerced, not rejected: this
-        # setup already satisfies every gate, so the values survive intact.
-        fast_levels = {"tp1": "$100.8", "tp2": "101.98", "sl": "98.35"}
+        # standard-target setup already satisfies every gate, so the values
+        # survive intact.
+        standard_levels = {"tp1": "$102.6", "tp2": "104.9", "sl": "98.1"}
         coerced = signal_generator._normalize_signal(
-            {**VALID_PROSE, "direction": "LONG", **fast_levels},
+            {**VALID_PROSE, "direction": "LONG", **standard_levels},
             coin="ETH",
             live_price=100,
             change=1,
@@ -168,11 +169,11 @@ class SignalNormalizationTests(unittest.TestCase):
             model="offline-test",
             research=self._research(),
         )
-        self.assertEqual((coerced["tp1"], coerced["tp2"], coerced["sl"]), (100.8, 101.98, 98.35))
+        self.assertEqual((coerced["tp1"], coerced["tp2"], coerced["sl"]), (102.6, 104.9, 98.1))
 
         # The same levels as numbers are retained untouched too.
         retained = signal_generator._normalize_signal(
-            {**VALID_PROSE, "direction": "LONG", "tp1": 100.8, "tp2": 101.98, "sl": 98.35},
+            {**VALID_PROSE, "direction": "LONG", "tp1": 102.6, "tp2": 104.9, "sl": 98.1},
             coin="ETH",
             live_price=100,
             change=1,
@@ -180,7 +181,7 @@ class SignalNormalizationTests(unittest.TestCase):
             model="offline-test",
             research=self._research(),
         )
-        self.assertEqual((retained["tp1"], retained["tp2"], retained["sl"]), (100.8, 101.98, 98.35))
+        self.assertEqual((retained["tp1"], retained["tp2"], retained["sl"]), (102.6, 104.9, 98.1))
 
     def test_derived_levels_stay_ordered_without_research(self):
         for direction, live_price in (("LONG", 0.0589), ("SHORT", 0.0589), ("LONG", 118_000.0)):

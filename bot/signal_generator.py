@@ -625,12 +625,19 @@ def rule_based_direction(
 
 
 def _trading_quality_settings(overrides: dict[str, Any] | None = None) -> dict[str, float]:
-    """Load the high-win-rate setup gates from ``trading`` in config.json.
+    """Load the setup gates from ``trading`` in config.json.
 
-    The defaults mirror the shipped configuration: a fast first target
-    (0.2-0.5 ATR, capped at 1.2% away), a stop wide enough to sit outside
-    normal 1H noise (>=0.75 ATR), and no entry after a coin has already run
-    more than 15% in 24 hours.
+    The shipped geometry is a *standard* first target that adapts to the
+    setup: TP1 sits between ``min_tp1_atr_fraction`` and
+    ``max_tp1_atr_fraction`` ATR away (default 0.9-1.6) and never closer than
+    ``min_tp1_percent`` (default 1.2%) to entry, so a reader is never handed
+    a 0.4% "target" that fees and slippage eat whole. The stop is sized from
+    the target rather than the other way round: it is at least
+    ``min_stop_atr_fraction`` ATR (default 0.75) and at least TP1 /
+    ``target_rr_tp1`` (default 1.5R), so the payoff still funds the losers.
+    TP2 is the extended target at ``min_rr_tp2`` (default 2.2R) or
+    ``tp2_extension_factor`` (default 1.8x) the TP1 distance, whichever is
+    further.
     """
 
     try:
@@ -648,51 +655,160 @@ def _trading_quality_settings(overrides: dict[str, Any] | None = None) -> dict[s
         except (TypeError, ValueError, OverflowError):
             return fallback
 
-    min_tp1_atr = number("min_tp1_atr_fraction", 0.2, minimum=0.05)
-    max_tp1_atr = number("max_tp1_atr_fraction", 0.5, minimum=0.05)
+    min_tp1_atr = number("min_tp1_atr_fraction", 0.9, minimum=0.05)
+    max_tp1_atr = number("max_tp1_atr_fraction", 1.6, minimum=0.05)
     if max_tp1_atr < min_tp1_atr:
         max_tp1_atr = min_tp1_atr
+
+    min_tp1_percent = number("min_tp1_percent", 1.2, minimum=0.0) / 100.0
+    max_tp1_percent = number("max_tp1_percent", 3.5, minimum=0.0) / 100.0
+    if max_tp1_percent > 0 and max_tp1_percent < min_tp1_percent:
+        max_tp1_percent = min_tp1_percent
+
+    min_stop_atr = number("min_stop_atr_fraction", 0.9, minimum=0.1)
+    max_stop_atr = number("max_stop_atr_fraction", 2.2, minimum=0.1)
+    if max_stop_atr < min_stop_atr:
+        max_stop_atr = min_stop_atr
+
     return {
-        "min_rr_tp1": number("min_rr_tp1", 0.30, minimum=0.05),
-        "min_rr_tp2": number("min_rr_tp2", 1.1, minimum=0.5),
+        "min_rr_tp1": number("min_rr_tp1", 1.1, minimum=0.05),
+        "target_rr_tp1": number("target_rr_tp1", 1.5, minimum=0.05),
+        "min_rr_tp2": number("min_rr_tp2", 2.2, minimum=0.5),
+        "tp2_extension_factor": number("tp2_extension_factor", 1.8, minimum=1.0),
         "min_tp1_atr_fraction": min_tp1_atr,
         "max_tp1_atr_fraction": max_tp1_atr,
-        "max_tp1_percent": number("max_tp1_percent", 1.2, minimum=0.1) / 100.0,
-        "min_stop_atr_fraction": number("min_stop_atr_fraction", 0.65, minimum=0.1),
+        "min_tp1_percent": min_tp1_percent,
+        "max_tp1_percent": max_tp1_percent,
+        "min_stop_atr_fraction": min_stop_atr,
+        "max_stop_atr_fraction": max_stop_atr,
         "max_entry_change_percent": number(
             "max_entry_change_percent", 15.0, minimum=0.0
         ),
         "min_adx": number("min_adx", 20.0, minimum=0.0),
-        # Caps how violent the coin's 1H range may be. The measured edge is
-        # strongest in calm markets (TP1<=0.5 ATR won 88% when ATR < 1.5% of
-        # price, 80% at 1.5-3%, 67% above 3%), so very volatile movers are
-        # skipped rather than traded with the same targets.
+        # Caps how violent the coin's 1H range may be. A standard target on a
+        # coin whose ATR is already several percent of price is a coin flip,
+        # so very volatile movers are skipped rather than traded smaller.
         "max_atr_percent": number("max_atr_percent", 4.0, minimum=0.0),
-        # The percent cap only applies when at least one ATR fits inside it.
-        # On a sub-cent token one ATR can be several percent, and no scalp
-        # target could ever satisfy both rules; there the ATR window governs.
-        "percent_cap_min_atr_fraction": number(
-            "percent_cap_min_atr_fraction", 0.5, minimum=0.05
-        ),
     }
 
 
-def _effective_tp1_percent_cap(
+def _tp1_distance_window(
     entry: float, atr: float, thresholds: dict[str, float]
-) -> float:
-    """Return the TP1 percent cap, disabled when it would be below 0.5 ATR.
+) -> tuple[float, float]:
+    """Return the (nearest, furthest) price distance TP1 may sit from entry.
 
-    On low-priced or high-volatility tokens a fixed 1.2% cap can be tighter
-    than half an ATR, which makes the ATR window unsatisfiable. In that case
-    the ATR window alone governs the first target.
+    A standard target has to satisfy two promises at once: it must be far
+    enough to be worth taking (``min_tp1_percent`` of entry) and it must stay
+    inside what the coin's own 1H ATR can plausibly deliver
+    (``max_tp1_atr_fraction``).
+
+    The two windows do not always overlap, and the resolution is deliberate:
+
+    * Calm majors (BTC/ETH): one ATR is smaller than the percent floor, so
+      the floor wins and the ATR ceiling relaxes. A 0.4% target is not a
+      trade, however high its hit rate looks on paper.
+    * Violent sub-cent tokens: one ATR is larger than the percent ceiling,
+      so the ATR window wins instead - a percent cap there would put the
+      target inside a single candle of noise.
     """
 
-    cap = thresholds.get("max_tp1_percent", 0.012)
-    if entry <= 0 or atr <= 0:
-        return cap
-    if cap * entry < thresholds.get("percent_cap_min_atr_fraction", 0.5) * atr:
-        return float("inf")
-    return cap
+    min_percent = thresholds.get("min_tp1_percent", 0.0)
+    max_percent = thresholds.get("max_tp1_percent", 0.0)
+    atr_lo = atr * thresholds.get("min_tp1_atr_fraction", 0.9)
+    atr_hi = atr * thresholds.get("max_tp1_atr_fraction", 1.6)
+    pct_lo = entry * min_percent if entry > 0 else 0.0
+    pct_hi = entry * max_percent if (entry > 0 and max_percent > 0) else float("inf")
+
+    nearest = max(atr_lo, pct_lo)
+    furthest = min(atr_hi, pct_hi)
+    if not math.isfinite(furthest) or furthest < nearest:
+        furthest = nearest
+    return nearest, furthest
+
+
+def _setup_conviction(
+    direction: str, research: dict[str, Any] | None, change: float | None = None
+) -> float:
+    """Score 0-1 how much room this specific setup has earned for its target.
+
+    A single fixed distance cannot serve a calm BTC trend and a violent
+    altcoin break equally, so TP1 is scaled by the evidence behind the setup:
+    trend strength (ADX with the DI pair), 4H agreement, RSI positioning, how
+    far the coin has already run, and the volatility regime. A weak setup
+    keeps the target at the near edge of the window; a strong one is given
+    the far edge.
+
+    Missing inputs score neutral (never zero): a missing feed is not a weak
+    setup, and silently shrinking every target on an API hiccup is worse than
+    using the middle of the window.
+    """
+
+    research = research if isinstance(research, dict) else {}
+    indicators = research.get("indicators_1h", {})
+    indicators = indicators if isinstance(indicators, dict) else {}
+    timeframes = research.get("timeframe_trends", {})
+    timeframes = timeframes if isinstance(timeframes, dict) else {}
+    long_side = str(direction).upper() != "SHORT"
+
+    scores: list[tuple[float, float]] = []
+
+    adx_block = indicators.get("adx", {})
+    adx_block = adx_block if isinstance(adx_block, dict) else {}
+    adx = _research_float(adx_block.get("adx"), 0.0)
+    if adx <= 0:
+        trend_score = 0.5
+    elif adx >= 30:
+        trend_score = 1.0
+    elif adx >= 25:
+        trend_score = 0.85
+    elif adx >= 20:
+        trend_score = 0.6
+    else:
+        trend_score = 0.25
+    scores.append((trend_score, 0.30))
+
+    plus_di = _research_float(adx_block.get("plus_di"), 0.0)
+    minus_di = _research_float(adx_block.get("minus_di"), 0.0)
+    if plus_di <= 0 or minus_di <= 0:
+        scores.append((0.5, 0.10))
+    else:
+        scores.append((1.0 if (plus_di > minus_di) == long_side else 0.15, 0.10))
+
+    h4_vote = _trend_vote(timeframes.get("4h", timeframes.get("4H")))
+    if h4_vote == 0:
+        scores.append((0.5, 0.20))
+    else:
+        scores.append((1.0 if (h4_vote == 1) == long_side else 0.10, 0.20))
+
+    rsi = _research_float(indicators.get("rsi"), 0.0)
+    if rsi <= 0:
+        scores.append((0.5, 0.15))
+    else:
+        edge = (rsi - 50.0) if long_side else (50.0 - rsi)
+        scores.append((max(0.0, min(1.0, edge / 15.0)), 0.15))
+
+    if change is None:
+        scores.append((0.6, 0.15))
+    else:
+        moved = abs(_research_float(change, 0.0))
+        scores.append((
+            1.0 if moved <= 10 else 0.7 if moved <= 15 else 0.4 if moved <= 25 else 0.2,
+            0.15,
+        ))
+
+    close = _research_float(indicators.get("close"), 0.0)
+    atr = _research_float(indicators.get("atr"), 0.0)
+    if close <= 0 or atr <= 0:
+        scores.append((0.6, 0.10))
+    else:
+        atr_percent = atr / close * 100.0
+        scores.append((1.0 if atr_percent <= 1.5 else 0.8 if atr_percent <= 3.0 else 0.5, 0.10))
+
+    total_weight = sum(weight for _, weight in scores)
+    if total_weight <= 0:
+        return 0.5
+    weighted = sum(score * weight for score, weight in scores) / total_weight
+    return max(0.0, min(1.0, weighted))
 
 
 def _level_quality_failures(
@@ -706,21 +822,24 @@ def _level_quality_failures(
     change: float | None = None,
     enforce_entry_filters: bool = True,
 ) -> list[str]:
-    """Check the high-win-rate gate set against the measured 1H ATR.
+    """Check the standard-target gate set against the measured 1H ATR.
 
-    Every rule below was fitted on this repository's own closed-trade ledger
-    and is deliberately mechanical, so the model cannot talk a weak setup
+    Every rule below is mechanical, so the model cannot talk a weak setup
     through. The gates are:
 
-    * TP1 sits between ``min_tp1_atr_fraction`` and
-      ``max_tp1_atr_fraction`` ATR away (default 0.2-0.5). A first target
-      further than half an ATR was reached far less often; a target closer
-      than a fifth pays for nothing.
-    * TP1 is at most ``max_tp1_percent`` away (default 1.2%), because a
-      distant first target turns a scalp into a swing without changing the
-      stop.
-    * The stop is at least ``min_stop_atr_fraction`` ATR away (default
-      0.75), so ordinary 1H noise cannot take the position out.
+    * TP1 sits inside the standard window from :func:`_tp1_distance_window`:
+      between ``min_tp1_atr_fraction`` and ``max_tp1_atr_fraction`` ATR, and
+      never closer than ``min_tp1_percent`` (default 1.2%) to entry. A target
+      a third of a percent away is not a target - it is fees.
+    * TP1 risk/reward is at least ``min_rr_tp1`` (default 1.1), because the
+      payoff has to pay for the misses.
+    * TP2 is the *extended* target: at least ``min_rr_tp2`` (default 2.2R)
+      and at least ``tp2_extension_factor`` (default 1.8x) the TP1 distance,
+      so the runner is visibly further than the banked target.
+    * The stop sits between ``min_stop_atr_fraction`` and
+      ``max_stop_atr_fraction`` ATR. Too tight and ordinary 1H noise takes
+      the position out; too wide and the setup is no longer the trade the
+      numbers were sized for.
     * 24h momentum at entry is at most ``max_entry_change_percent``
       (default 15%), so the bot stops chasing coins that already ran.
 
@@ -740,43 +859,74 @@ def _level_quality_failures(
     if not math.isfinite(atr) or atr <= 0:
         return ["verified 1H ATR is unavailable"]
 
-    rr_tp1 = abs(tp1 - entry) / risk
+    # Keep the ATR units in step with _derive_levels, which floors a very calm
+    # coin's ATR at 0.2% of price. Without this the same stop measures as a
+    # wider ATR distance here than it did there.
+    raw_atr = atr
+    atr = max(atr, entry * 0.002)
+
+    distance = abs(tp1 - entry)
+    rr_tp1 = distance / risk
     rr_tp2 = abs(tp2 - entry) / risk
-    atr_distance = abs(tp1 - entry) / atr
-    percent_distance = abs(tp1 - entry) / entry if entry > 0 else float("inf")
-    percent_cap = _effective_tp1_percent_cap(entry, atr, thresholds)
+    atr_distance = distance / atr
+    percent_distance = distance / entry if entry > 0 else float("inf")
     stop_atr_distance = risk / atr
+    nearest, furthest = _tp1_distance_window(entry, atr, thresholds)
+    # Rounding to a market-sane tick moves a level by up to half a tick, which
+    # on a sub-cent token can be a few percent of an ATR. Compare with a
+    # tolerance that covers both the tick and 1% of an ATR instead of exact
+    # equality, or valid geometry would fail on rounding alone.
+    tolerance = max(atr * 0.01, _level_step(entry))
+    extension = max(1.0, thresholds.get("tp2_extension_factor", 1.8))
+
+    # Same rounding allowance in RR units: a level rounded by 1% of an ATR
+    # moves the ratio by that much over the risk, and 2.199 must not fail a
+    # 2.20 gate.
+    rr_tolerance = max(tolerance / risk, 1e-9)
 
     failures: list[str] = []
-    if rr_tp2 + 1e-12 < thresholds["min_rr_tp2"]:
+    if rr_tp2 + rr_tolerance < thresholds["min_rr_tp2"]:
         failures.append(f"TP2 RR {rr_tp2:.2f} < {thresholds['min_rr_tp2']:.2f}")
-    if rr_tp1 + 1e-12 < thresholds["min_rr_tp1"]:
+    extension_tolerance = max(tolerance, distance * 0.01)
+    if distance * extension - extension_tolerance > abs(tp2 - entry):
+        failures.append(
+            f"TP2 is only {abs(tp2 - entry) / distance:.2f}x the TP1 distance "
+            f"(extended target needs {extension:.2f}x)"
+        )
+    if rr_tp1 + rr_tolerance < thresholds["min_rr_tp1"]:
         failures.append(f"TP1 RR {rr_tp1:.2f} < {thresholds['min_rr_tp1']:.2f}")
-    if atr_distance + 1e-12 < thresholds["min_tp1_atr_fraction"]:
+    if distance + tolerance < nearest:
         failures.append(
-            f"TP1 distance {atr_distance:.2f} ATR < {thresholds['min_tp1_atr_fraction']:.2f} ATR"
+            f"TP1 distance {percent_distance * 100:.2f}% ({atr_distance:.2f} ATR) is under the "
+            f"standard target {nearest / entry * 100:.2f}% ({nearest / atr:.2f} ATR)"
+            if entry > 0
+            else f"TP1 distance {atr_distance:.2f} ATR is under the standard target"
         )
-    if atr_distance - 1e-12 > thresholds["max_tp1_atr_fraction"]:
+    if distance - tolerance > furthest:
         failures.append(
-            f"TP1 distance {atr_distance:.2f} ATR > {thresholds['max_tp1_atr_fraction']:.2f} ATR"
+            f"TP1 distance {percent_distance * 100:.2f}% ({atr_distance:.2f} ATR) > "
+            f"{furthest / entry * 100:.2f}% ({furthest / atr:.2f} ATR) the setup can justify"
+            if entry > 0
+            else f"TP1 distance {atr_distance:.2f} ATR > the setup cap"
         )
-    if percent_distance - 1e-12 > percent_cap:
-        failures.append(
-            f"TP1 distance {percent_distance * 100:.2f}% > "
-            f"{percent_cap * 100:.2f}%"
-        )
-    if stop_atr_distance + 1e-12 < thresholds["min_stop_atr_fraction"]:
+    if stop_atr_distance + tolerance / atr < thresholds["min_stop_atr_fraction"]:
         failures.append(
             f"stop distance {stop_atr_distance:.2f} ATR < "
             f"{thresholds['min_stop_atr_fraction']:.2f} ATR"
         )
+    max_stop_atr = thresholds.get("max_stop_atr_fraction", 0.0)
+    if max_stop_atr > 0 and stop_atr_distance - tolerance / atr > max_stop_atr:
+        failures.append(
+            f"stop distance {stop_atr_distance:.2f} ATR > "
+            f"{max_stop_atr:.2f} ATR (a wider stop is a different trade)"
+        )
     max_atr_percent = thresholds.get("max_atr_percent", 0.0)
     if max_atr_percent > 0 and entry > 0:
-        atr_percent = atr / entry * 100.0
+        atr_percent = raw_atr / entry * 100.0
         if atr_percent - 1e-9 > max_atr_percent:
             failures.append(
                 f"1H ATR {atr_percent:.2f}% of price > {max_atr_percent:.2f}% "
-                "(too volatile for a fast first target)"
+                "(too volatile for a standard target)"
             )
     if enforce_entry_filters and change is not None:
         try:
@@ -882,7 +1032,7 @@ def cheap_setup_failures(
         if atr_percent - 1e-9 > max_atr_percent:
             return [
                 f"1H ATR {atr_percent:.2f}% of price > {max_atr_percent:.2f}% "
-                "(too volatile for a fast first target)"
+                "(too volatile for a standard target)"
             ]
     return []
 
@@ -896,13 +1046,8 @@ def _nested_dict(value: Any, *keys: str) -> Any:
     return current
 
 
-def _round_level(price: float) -> float:
-    """Round a level to a market-sane precision for its price magnitude.
-
-    Sub-cent tokens need far more decimals than round() defaults to, or a
-    fast TP1 (a fraction of an ATR away) rounds back onto the entry price
-    and the ordered-level check rejects an otherwise valid setup.
-    """
+def _level_step(price: float) -> float:
+    """Smallest increment ``_round_level`` can move a level by at this price."""
 
     if price >= 1000:
         decimals = 2
@@ -918,6 +1063,19 @@ def _round_level(price: float) -> float:
         decimals = 10
     else:
         decimals = 12
+    return 10.0 ** -decimals
+
+
+def _round_level(price: float) -> float:
+    """Round a level to a market-sane precision for its price magnitude.
+
+    Sub-cent tokens need far more decimals than round() defaults to, or a
+    standard TP1 (a fraction of an ATR away) rounds back onto the entry price
+    and the ordered-level check rejects an otherwise valid setup.
+    """
+
+    step = _level_step(price)
+    decimals = max(0, int(round(-math.log10(step))))
     return round(price, decimals)
 
 
@@ -926,29 +1084,34 @@ def _derive_levels(
     live_price: float,
     research: dict[str, Any] | None,
     thresholds: dict[str, float] | None = None,
+    *,
+    change: float | None = None,
 ) -> tuple[float, float, float]:
     """Derive deterministic, strictly ordered (tp1, tp2, sl) from ATR and S/R.
 
     This is both the repair path (the model returned null, non-numeric or
     unordered levels) and the preferred path: levels computed from the
     measured 1H ATR beat anything the language model invents, because the
-    gates this repo was fitted on are expressed in the same ATR units.
+    gates are expressed in the same ATR units.
 
-    Shape of the trade:
+    Shape of the trade - a *standard* first target, not a scalp:
 
-    * TP1 at ``max_tp1_atr_fraction`` (default 0.5 ATR) and never more than
-      ``max_tp1_percent`` (default 1.2%) away - a fast, reachable target is
-      what the win rate depends on.
-    * Stop at ``min_stop_atr_fraction`` * 1.1 (default 0.715 ATR, never
-      tighter than 0.65) so ordinary 1H noise cannot take the position out.
-      Support/resistance can only widen the stop, never tighten it.
-    * TP2 at least ``min_rr_tp2`` times that risk away (default 1.2R), so the
-      payoff still funds the losers.
+    * TP1 is placed inside :func:`_tp1_distance_window`, so it is never
+      closer than ``min_tp1_percent`` (default 1.2%) and never further than
+      the coin's own volatility can justify. Where inside that window it
+      lands is decided by :func:`_setup_conviction`: a trending, aligned,
+      not-yet-run setup gets the far edge, a marginal one the near edge.
+    * The stop is sized *from the target*: at least ``min_stop_atr_fraction``
+      ATR and at least TP1 / ``target_rr_tp1``, so the risk/reward a reader
+      sees (default ~1:1.5) is real rather than a leftover of a tiny target.
+    * TP2 is the extended target at ``min_rr_tp2`` R or
+      ``tp2_extension_factor`` times the TP1 distance, whichever is further -
+      it is the runner a winning reader can trail, while TP1 stays the bank.
 
-    Support below / resistance above is used only as a *better* place for
-    the first target, and only when it sits inside the allowed ATR window.
-    Anything outside that window is ignored rather than clamped, because a
-    clamped level is no longer the level the market actually offers.
+    Support below / resistance above is used only when it sits *inside* the
+    allowed window, and only as a farther target. A level outside the window
+    is ignored rather than clamped, because a clamped level is no longer the
+    level the market actually offers.
     """
 
     research = research if isinstance(research, dict) else {}
@@ -965,63 +1128,66 @@ def _derive_levels(
     atr = min(atr, live_price * 0.10)
     atr = max(atr, live_price * 0.002)
 
-    min_tp1_atr = thresholds.get("min_tp1_atr_fraction", 0.3)
-    max_tp1_atr = max(min_tp1_atr, thresholds.get("max_tp1_atr_fraction", 0.5))
-    # Target the top of the allowed window: on the ledger, the widest TP1 the
-    # gate still accepts was also the *most* reached, not the least.
-    tp1_atr = max_tp1_atr
-    stop_floor = thresholds.get("min_stop_atr_fraction", 0.65)
-    stop_atr = max(stop_floor * 1.1, stop_floor)
-    min_rr_tp2 = max(0.5, thresholds.get("min_rr_tp2", 1.1))
-    max_tp1_percent = thresholds.get("max_tp1_percent", 0.012)
+    min_tp1_atr = thresholds.get("min_tp1_atr_fraction", 0.9)
+    max_tp1_atr = max(min_tp1_atr, thresholds.get("max_tp1_atr_fraction", 1.6))
+    nearest, furthest = _tp1_distance_window(live_price, atr, thresholds)
 
-    tp1_distance = atr * tp1_atr
-    percent_cap = live_price * _effective_tp1_percent_cap(live_price, atr, thresholds)
-    if 0 < percent_cap < tp1_distance:
-        tp1_distance = percent_cap
-    # A target must stay at least a fifth of an ATR (or a tenth of a
-    # percent) away, otherwise rounding can put it on the entry price.
-    floor_distance = max(atr * 0.2, live_price * 0.001)
-    tp1_distance = max(tp1_distance, floor_distance)
+    conviction = _setup_conviction(direction, research, change)
+    target_atr = min_tp1_atr + (max_tp1_atr - min_tp1_atr) * conviction
+    tp1_distance = min(max(atr * target_atr, nearest), furthest)
 
-    risk = atr * stop_atr
-    tp2_distance = max(risk * min_rr_tp2, tp1_distance * 1.8)
+    target_rr = max(0.1, thresholds.get("target_rr_tp1", 1.5))
+    min_stop_atr = thresholds.get("min_stop_atr_fraction", 0.75)
+    max_stop_atr = max(min_stop_atr, thresholds.get("max_stop_atr_fraction", 2.2))
+    # The stop follows the target: whichever is wider, a floor in ATR terms
+    # or the risk that makes the advertised RR true.
+    risk = max(atr * min_stop_atr, tp1_distance / target_rr)
+    risk = min(risk, atr * max_stop_atr)
 
-    low_window = live_price - max_tp1_atr * atr
-    high_window = live_price - floor_distance
+    min_rr_tp2 = max(0.5, thresholds.get("min_rr_tp2", 2.2))
+    tp2_extension = max(1.0, thresholds.get("tp2_extension_factor", 1.8))
+    tp2_distance = max(risk * min_rr_tp2, tp1_distance * tp2_extension)
+
     support = _coerce_level(sr_levels.get("support"))
     resistance = _coerce_level(sr_levels.get("resistance"))
+    stop_limit = atr * max_stop_atr
 
     if direction == "SHORT":
         stop = live_price + risk
         tp1 = live_price - tp1_distance
         tp2 = live_price - tp2_distance
-        # Resistance overhead is where shorts get squeezed: only widen.
+        # Resistance overhead is where shorts get squeezed: a level inside the
+        # allowed stop width only ever widens the invalidation.
         if resistance is not None and resistance > live_price:
-            stop = max(stop, resistance + 0.1 * atr)
-        # A nearby support is the natural first target, inside the window.
-        if support is not None and low_window <= support <= high_window:
+            widened = max(stop, resistance + 0.1 * atr)
+            if widened - live_price <= stop_limit:
+                stop = widened
+        # A support inside the target window is the natural first target.
+        if support is not None and live_price - furthest <= support <= live_price - nearest:
             tp1 = min(tp1, support)
-        low_window = max(low_window, tp1 - max_tp1_atr * atr)
-        if support is not None and 0 < support <= low_window:
+        distance1 = live_price - tp1
+        extended = max(risk * min_rr_tp2, distance1 * tp2_extension)
+        tp2 = live_price - extended
+        if support is not None and 0 < support <= live_price - extended:
             tp2 = min(tp2, support - 0.1 * atr)
-        if tp2 >= tp1 or tp2 <= 0:
-            tp2 = max(tp1 - risk * min_rr_tp2, live_price * 0.5)
     else:
         stop = live_price - risk
         tp1 = live_price + tp1_distance
         tp2 = live_price + tp2_distance
-        # Support underneath is the invalidation: only widen.
+        # Support underneath is the invalidation: only widen, and only within
+        # the stop width this model can justify.
         if support is not None and 0 < support < live_price:
-            stop = min(stop, support - 0.1 * atr)
-        # A nearby resistance is the natural first target, inside the window.
-        if resistance is not None and live_price + floor_distance <= resistance <= live_price + max_tp1_atr * atr:
+            widened = min(stop, support - 0.1 * atr)
+            if live_price - widened <= stop_limit:
+                stop = widened
+        # A resistance inside the target window is the natural first target.
+        if resistance is not None and live_price + nearest <= resistance <= live_price + furthest:
             tp1 = max(tp1, resistance)
-        high_window = max(high_window, tp1 + max_tp1_atr * atr)
-        if resistance is not None and resistance >= high_window:
+        distance1 = tp1 - live_price
+        extended = max(risk * min_rr_tp2, distance1 * tp2_extension)
+        tp2 = live_price + extended
+        if resistance is not None and resistance >= live_price + extended:
             tp2 = max(tp2, resistance + 0.1 * atr)
-        if tp2 <= tp1:
-            tp2 = tp1 + risk * min_rr_tp2
 
     return _round_level(tp1), _round_level(tp2), _round_level(stop)
 
@@ -1120,7 +1286,7 @@ def _normalize_signal(
     )
     if derive_reason:
         derived_tp1, derived_tp2, derived_stop = _derive_levels(
-            direction, live_price, research, thresholds
+            direction, live_price, research, thresholds, change=change_value
         )
         print(
             f"[Groq] Model levels failed quality checks ({derive_reason}); trying ATR/SR levels "
@@ -1583,7 +1749,7 @@ def generate_signal_with_groq(
     )
     if early_failures:
         raise SignalQualityError(
-            f"{coin} cannot form a fast-target setup: " + "; ".join(early_failures)
+            f"{coin} cannot form a standard-target setup: " + "; ".join(early_failures)
         )
     research_json = json.dumps(
         institutional_research,

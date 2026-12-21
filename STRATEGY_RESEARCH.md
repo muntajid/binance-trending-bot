@@ -1,5 +1,11 @@
 # Strategy Research: What Actually Produces 80%+ Win Rate
 
+> **Superseded (target geometry only):** the fast-target rules below were replaced by the
+> standard-target model in [STANDARD_TP_MODEL.md](STANDARD_TP_MODEL.md) / `README.md`. Everything
+> else in this document (direction, regime, anti-chase, volatility gates) is still shipped. The
+> ledger reason for the change: a 0.5-ATR / 1.2% target won often but paid almost nothing, so TP1
+> now sits 0.9-1.6 ATR away with a stop sized from it (RR ~1:1.5).
+
 **Branch:** `arena/70453138-binance-trending-bot` · **Commit:** `b47c276` · **Tests:** 174 pass
 
 ---
@@ -26,8 +32,8 @@ Every gate serves that single idea:
 | Regime | ADX ≥ 20; no trades against ADX ≥ 25 with the DI pair reversed | research (ADX filter: 54%→68%) |
 | Anti-chase | 24h change ≤ 15% | your ledger (60.0% vs 43.4%) |
 | Volatility | 1H ATR ≤ 4% of price | your ledger, per-regime |
-| Target | TP1 = 0.5 ATR, ≤ 1.2% away | your ledger — strongest single variable |
-| Stop | ≥ 0.65 ATR, widened to structure only | your ledger |
+| Target | TP1 = 0.9-1.6 ATR, never under 1.2% (setup conviction decides where) | superseded the old 0.5-ATR / 1.2% cap |
+| Stop | ≥ 0.75 ATR, ≥ TP1/1.5, capped at 2.2 ATR, widened to structure only | your ledger |
 | Exit | **TP1 banks the trade** | your ledger (the old code gave it all back) |
 | Payoff | TP2 ≥ 1.1R for the residual reference | your ledger |
 

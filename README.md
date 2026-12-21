@@ -35,11 +35,12 @@ publish their card, and SL hits close silently. There are **no new TP-post limit
 explicit manual runs are additional to the six scheduled opportunities, so total account posts can
 exceed six. There is no scheduled recap post any more.
 
-**Exit rule: TP1 is the win.** A setup is banked and closed at TP1 (`status: TP1_HIT`). Holding
-through a ~0.4-ATR first target to reach a ~2.5-ATR second one gave back the whole move on the stop
-in the large majority of cases: that is exactly the 26% TP2 / 72% SL split the old ledger shows.
-TP2 and SL are still stored (`tp2_reference`, `sl_reference`) for audit, and TP2 still closes a trade
-as `TP2_HIT` if price gaps straight through it before the next 10-minute check.
+**Exit rule: TP1 is the win, and TP1 is a standard target.** A setup is banked and closed at TP1
+(`status: TP1_HIT`). TP1 is never a 0.3-0.6% scalp any more: it sits between 0.9 and 1.6 ATR from
+entry and never closer than 1.2%, with a stop sized *from* the target so the advertised RR is real
+(default ~1:1.5). TP2 is the extended runner (2.2R or 1.8x the TP1 distance, whichever is further).
+TP2 and SL are stored (`tp2_reference`, `sl_reference`) for audit, and TP2 still closes a trade as
+`TP2_HIT` if price gaps straight through it before the next 10-minute check.
 
 ### Cadence and posting-time variation
 
@@ -73,94 +74,94 @@ still written to `data/closed_trades.json` by the monitor, so the record is comp
 not posted. `bot.poster.scorecard_stats` / `format_scorecard_post` remain importable for offline
 reporting, but nothing in production calls them.
 
-## The high-win-rate setup model (why the gates look like this)
+## The standard-target setup model (why the gates look like this)
 
-The old gates required **TP1 RR >= 1.0** and **TP2 RR >= 2.0** with **TP1 >= 0.6 ATR** away. That is
-a perfectly normal swing-trade shape, and it lost: over 447 closed trades the bot hit TP2 26% of the
-time and its stop 72% of the time. The gates were rewarding a far target without asking whether the
-stop could survive the noise in between.
+**The problem with the previous model.** It targeted a *fast* first target - TP1 at 0.5 ATR and never
+more than 1.2% away - because on this repo's own ledger a close target is reached far more often. On
+a calm major that produced targets like **+0.4%**: realistic on a hit-rate chart, useless in a post.
+Readers said so directly, and they were right: at 3x-5x leverage a 0.4% target is 1.2-2%, which fees
+and slippage eat whole.
 
-Re-fitting the gates on the same ledger (the 188 trades that recorded a 1H ATR) found one dominant
-variable: **how far TP1 sat from entry, measured in ATR**.
+**The model that replaced it.** TP1 is now a *standard* target that adapts to the setup:
+
+| Rule | Config key | Value | Why |
+| --- | --- | --- | --- |
+| TP1 ATR window | `min_tp1_atr_fraction` / `max_tp1_atr_fraction` | `0.9` / `1.6` | Far enough to pay, close enough to be reached |
+| TP1 percent floor | `min_tp1_percent` | `1.2` | No more 0.4% "targets"; the floor wins on calm majors |
+| TP1 percent ceiling | `max_tp1_percent` | `3.5` | A runner is posted as TP2, not as the first target |
+| Stop floor | `min_stop_atr_fraction` | `0.75` | Outside ordinary 1H noise |
+| Stop ceiling | `max_stop_atr_fraction` | `2.2` | A wider stop is a different trade |
+| Stop sizing | `target_rr_tp1` | `1.5` | The stop is sized *from* TP1, so RR is honest |
+| TP1 RR floor | `min_rr_tp1` | `1.1` | The payoff has to fund the misses |
+| TP2 payoff | `min_rr_tp2` | `2.2` | TP2 is the extended runner |
+| TP2 extension | `tp2_extension_factor` | `1.8` | ...and visibly further than TP1 |
+| Entry momentum | `max_entry_change_percent` | `15` | No chasing a coin that already ran |
+| Trend strength | `min_adx` | `20` | ADX < 20 is chop; ADX >= 25 with the opposite DI pair vetoes the side |
+| Volatility cap | `max_atr_percent` | `4` | A standard target on a violent coin is a coin flip |
+
+### Where inside the window TP1 lands: setup conviction
+
+`_tp1_distance_window()` fixes the nearest and furthest acceptable distance in price terms, and
+`_setup_conviction()` decides which end of that window the setup has earned:
+
+| Input | Weight | Strong reading |
+| --- | --- | --- |
+| ADX trend strength | 0.30 | ADX >= 30 |
+| DI pair aligned with the side | 0.10 | +DI > -DI on a LONG |
+| 4H agreement | 0.20 | 4H trend matches the side |
+| RSI positioning | 0.15 | RSI 65+ on a LONG, 35- on a SHORT |
+| 24h momentum not overextended | 0.15 | <= 10% move at entry |
+| Volatility regime | 0.10 | 1H ATR <= 1.5% of price |
+
+A strong setup gets the far edge of the window (1.6 ATR), a marginal one the near edge (0.9 ATR), and
+missing inputs score neutral rather than zero - an API hiccup must not silently shrink every target.
+The stop then follows the target (`max(0.75 ATR, TP1 / 1.5)`, capped at 2.2 ATR), so no setup can
+advertise 1:1.5 while carrying a 0.3-ATR stop.
+
+Worked example - the ETH short that motivated the change, entry 1495.63 with a 15.05 1H ATR
+(1.0% of price):
+
+| | Before (fast target) | After (standard target) |
+| --- | --- | --- |
+| TP1 | $1489.61 (**-0.40%**, 0.40 ATR) | $1475.92 (**-1.32%**, 1.31 ATR) |
+| TP2 | $1482.08 (-0.90%) | $1460.15 (-2.37%) |
+| SL | $1506.92 (+0.75%) | $1508.77 (+0.88%) |
+| RR to TP1 | 1:0.53 | 1:1.50 |
+
+The floor, not the ATR window, sets TP1 on majors like this: one ATR is only 0.6% of price, so 1.6
+ATR would still be under the 1.2% promise. On a token where one ATR is several percent the ATR
+window wins instead and the percent ceiling is what relaxes - a fixed percent cap there would put
+TP1 inside a single candle of noise.
+
+### What this costs, honestly
+
+A farther target is reached less often. On this ledger (241 trades with a recorded 1H ATR):
 
 | TP1 distance | trades | TP1-or-better |
 | --- | --- | --- |
-| under 0.5 ATR | 58 | **74.1%** |
+| under 0.5 ATR (the old model) | 111 | **69.4%** |
 | 0.5-1.0 ATR | 64 | 48.4% |
 | 1.0-1.5 ATR | 39 | 38.5% |
 | 1.5-2.5 ATR | 23 | 39.1% |
 
-A second variable mattered almost as much: **not entering after the coin already ran**. Setups taken
-with up to +15% on the day won **60.0%** (n=110); above +20% won **43.4%** (n=53). Combining
-TP1 <= 0.5 ATR with momentum <= 15% produced **80.0% TP1-or-better** (n=40) versus 52.7% for the
-whole ledger. Requiring TP1 <= 0.6 ATR *and* <= 1.2% away reached 82.9% (n=41).
+So the standard target trades hit rate for payoff: at roughly 40-50% hit rate the RR 1:1.5 target is
+what keeps expectancy positive, instead of a 0.53 RR scalp that needed a 69% hit rate to break even.
+Expect fewer TP-hit proof posts, each one a bigger move. Re-check the trade-off as new trades close:
 
-Stop width was the decisive lever. Within the TP1-under-0.5-ATR / momentum-under-15% population
-(n=40, 80.0%), requiring progressively wider stops gave:
+```bash
+python -m bot.setup_analysis          # buckets by ATR and by percent, plus gate comparison
+python -m bot.setup_analysis --gates  # just the old-vs-standard gate comparison
+```
 
-| Stop floor | trades | TP1 win |
-| --- | --- | --- |
-| any | 40 | 80.0% |
-| >= 0.5 ATR | 27 | 85.2% |
-| >= 0.65 ATR | 16 | 87.5% |
-| >= 0.75 ATR | 15 | 86.7% |
-| >= 1.25 ATR | 3 | 100% |
+### History: the fast-target era (superseded)
 
-Pushing the floor higher raises the win rate but shrinks the sample to nothing and destroys the
-payoff: at a 0.5-ATR target, a 0.75-ATR stop is RR 0.67, and at 1.25 ATR it is RR 0.40, which needs
-a >70% win rate just to break even. **0.65 ATR is the point where the win rate is still high (87.5%)
-and the payoff still works (RR 0.67).** The derivation ships 0.715 ATR (the floor times 1.1) to leave
-margin above the gate.
-
-So the shipped model is:
-
-| Gate | Config key | Value | Why |
-| --- | --- | --- | --- |
-| Entry momentum | `max_entry_change_percent` | `15` | No chasing a coin that already ran |
-| TP1 floor | `min_tp1_atr_fraction` | `0.3` | A target closer than that pays for nothing |
-| TP1 ceiling | `max_tp1_atr_fraction` | `0.5` | The strongest single predictor in the ledger |
-| TP1 percent cap | `max_tp1_percent` | `1.2` | Keeps the first target a scalp, not a swing |
-| Stop floor | `min_stop_atr_fraction` | `0.65` | Outside ordinary 1H noise |
-| TP2 payoff | `min_rr_tp2` | `1.1` | The winners must fund the losers |
-| TP1 RR floor | `min_rr_tp1` | `0.3` | Consistency check with the ATR window |
-| Trend strength | `min_adx` | `20` | ADX < 20 is chop; ADX >= 25 with the opposite DI pair vetoes the side |
-| Volatility cap | `max_atr_percent` | `4` | One ATR above 4% of price makes a fast target a coin flip |
-
-The ATR window and the percent cap can be unsatisfiable together on a sub-cent token (one ATR is
-several percent there). In that case the percent cap is disabled and the ATR window governs:
-`percent_cap_min_atr_fraction` is the threshold for that switch.
-
-### Where the edge actually comes from, and where it does not
-
-The TP1-distance effect is not an artefact of one market regime. Split by volatility, it holds in
-all three:
-
-| 1H ATR as % of price | TP1 <= 0.5 ATR | TP1 > 0.5 ATR |
-| --- | --- | --- |
-| under 1.5% | **88%** (n=8) | 55% (n=22) |
-| 1.5-3% | **80%** (n=20) | 48% (n=31) |
-| 3% and over | **67%** (n=30) | 38% (n=77) |
-
-That consistency is why the effect is trusted, and why `max_atr_percent` exists: the same target is
-stronger on a calm coin. Adding the 4% cap takes the core population from 80.0% to **86.7%** (n=30).
-
-Several tempting-looking additions were **tested and rejected**, because the sample collapsed or the
-effect was noise rather than structure:
-
-| Tested | Result | Verdict |
-| --- | --- | --- |
-| Volume spike / breakout-volume confirmation | 55.0% vs 52.4% (n=20) | Correlated with the target; no independent gain |
-| Volume divergence as a reversal cue | 83.3% at n=6 | Too few trades to believe |
-| Taker buy/sell order-flow pressure | 84.6% at n=26, but ~all trades sat in one bucket | No usable split |
-| Session-of-day filter | 81.8% at n=22 and n=11 | Adds nothing over the core |
-| Multi-timeframe alignment count | 86.4% at n=22 | Within noise of the core |
-| Funding-rate Z-score filter | Published test: blocked the *best* entries (62.3% win on the blocked days) | Rejected before building |
-| Mean-reversion "regime switch" | Published evidence says it lowers win rate (74.2% in strong range, 54.3% in weak trend) | Not viable for an 80%+ target |
-
-These numbers are **in-sample** on 447 trades and the effective sample is 30-58 trades per bucket, so
-treat 85% as a target with real uncertainty rather than a promise. The gates are deliberately few and
-mechanically checkable for that reason; more filters made the sample smaller without making the edge
-better.
+The previous gates required **TP1 RR >= 1.0** and **TP2 RR >= 2.0** with **TP1 >= 0.6 ATR** away. That
+is a normal swing-trade shape and it lost: over 447 closed trades the bot hit TP2 26% of the time and
+its stop 72% of the time. Re-fitting on the 188 trades that recorded a 1H ATR pointed at TP1 distance
+as the dominant variable, and the answer at the time was to move TP1 *closer*: 0.5 ATR, capped at
+1.2%, with a 0.715-ATR stop (RR 0.61) and TP1 as the exit. That model is what produced the 0.3-0.6%
+targets this change replaces; the ledger numbers behind it are still above, and `bot/setup_analysis`
+keeps both the old and the standard gate presets so the comparison can be re-run on fresh data.
 
 ## Content and setup quality
 
@@ -173,7 +174,7 @@ better.
 - Direction is rule-checked using 1H/4H trends, RSI (>=55 bullish, <=45 bearish), and price versus
   VWAP (>0.1% away). At least three inputs must agree and the 4H trend must not oppose the side.
   Missing/neutral readings do not vote. A model direction that disagrees is rejected.
-- Rounded levels must be positive and correctly ordered, and must pass the high-win-rate window
+- Rounded levels must be positive and correctly ordered, and must pass the standard-target window
   described below. Invalid/weak model levels get one deterministic ATR/support-resistance
   derivation; derived levels must pass the same gates. Missing ATR or a failed derivation skips the
   coin, never stretches or clamps the targets just to fill a slot.

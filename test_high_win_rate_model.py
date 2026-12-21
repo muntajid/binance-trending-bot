@@ -58,45 +58,66 @@ def _normalize(payload=None, *, snapshot=None, change=6.0, live_price=100.0, **o
 
 
 class ShippedGateDefaultsTests(unittest.TestCase):
-    def test_config_ships_the_fitted_window(self):
+    def test_config_ships_the_standard_target_window(self):
         thresholds = sg._trading_quality_settings()
-        self.assertEqual(thresholds["min_tp1_atr_fraction"], 0.3)
-        self.assertEqual(thresholds["max_tp1_atr_fraction"], 0.5)
-        self.assertEqual(thresholds["min_stop_atr_fraction"], 0.65)
+        self.assertEqual(thresholds["min_tp1_atr_fraction"], 0.9)
+        self.assertEqual(thresholds["max_tp1_atr_fraction"], 1.6)
+        self.assertEqual(thresholds["min_tp1_percent"], 0.012)
+        self.assertEqual(thresholds["max_tp1_percent"], 0.035)
+        self.assertEqual(thresholds["min_stop_atr_fraction"], 0.75)
+        self.assertEqual(thresholds["max_stop_atr_fraction"], 2.2)
+        self.assertEqual(thresholds["min_rr_tp1"], 1.1)
+        self.assertEqual(thresholds["min_rr_tp2"], 2.2)
+        self.assertEqual(thresholds["target_rr_tp1"], 1.5)
         self.assertEqual(thresholds["max_entry_change_percent"], 15.0)
-        self.assertEqual(thresholds["max_tp1_percent"], 0.012)
         self.assertEqual(thresholds["min_adx"], 20.0)
 
-    def test_non_config_defaults_match_the_ledger_fit(self):
-        # A deployment with no config.json at all must not fall back to the
-        # old 1:1 swing rules.
+    def test_non_config_defaults_match_the_shipped_standard_target(self):
+        # A deployment with no config.json at all must not fall back to a
+        # scalp target: 1.2% floor, 0.9-1.6 ATR window, RR floor above 1.
         thresholds = sg._trading_quality_settings({})
-        self.assertLess(thresholds["min_tp1_atr_fraction"], 0.5)
-        self.assertLess(thresholds["min_rr_tp1"], 1.0)
-        self.assertEqual(thresholds["min_stop_atr_fraction"], 0.65)
+        self.assertEqual(thresholds["min_tp1_atr_fraction"], 0.9)
+        self.assertEqual(thresholds["max_tp1_atr_fraction"], 1.6)
+        self.assertEqual(thresholds["min_tp1_percent"], 0.012)
+        self.assertGreater(thresholds["min_rr_tp1"], 1.0)
+        self.assertGreater(thresholds["min_rr_tp2"], 2.0)
 
-    def test_widest_allowed_target_is_used_and_round_trips_the_gates(self):
+    def test_every_derived_target_is_a_standard_target(self):
         for price, atr in ((100.0, 2.0), (0.0589, 0.0012), (118_000.0, 900.0)):
             for direction in ("LONG", "SHORT"):
                 with self.subTest(price=price, direction=direction):
                     tp1, tp2, sl = sg._derive_levels(
                         direction, price, {"indicators_1h": {"atr": atr}}
                     )
+                    thresholds = sg._trading_quality_settings()
+                    nearest, furthest = sg._tp1_distance_window(price, atr, thresholds)
+                    distance = abs(tp1 - price)
                     risk = abs(price - sl)
                     self.assertGreater(risk, 0)
-                    self.assertLessEqual(abs(tp1 - price) / atr, 0.5 + 1e-6)
-                    self.assertGreaterEqual(abs(tp1 - price) / atr, 0.29)
-                    self.assertGreaterEqual(risk / atr, 0.65 - 1e-6)
-                    self.assertGreaterEqual(abs(tp2 - price) / risk, 1.1 - 1e-6)
+                    self.assertGreaterEqual(distance, nearest - 1e-9)
+                    self.assertLessEqual(distance, furthest + 1e-9)
+                    # A target a reader can actually bank: never a scalp.
+                    self.assertGreaterEqual(distance / price, 0.012 - 1e-9)
+                    self.assertGreaterEqual(risk / atr, 0.75 - 1e-9)
+                    self.assertLessEqual(risk / atr, 2.2 + 1e-9)
+                    self.assertGreaterEqual(distance / risk, 1.1 - 1e-9)
+                    self.assertGreaterEqual(abs(tp2 - price) / risk, 2.2 - 1e-9)
+                    self.assertGreaterEqual(
+                        abs(tp2 - price), distance * 1.8 - 1e-9
+                    )
 
-    def test_percent_cap_relaxes_only_when_it_would_be_unsatisfiable(self):
+    def test_percent_floor_wins_on_calm_majors_and_atr_wins_on_wild_tokens(self):
         thresholds = sg._trading_quality_settings()
-        # A normal altcoin: one ATR is small, so the 1.2% cap is real.
-        self.assertAlmostEqual(sg._effective_tp1_percent_cap(100.0, 2.0, thresholds), 0.012)
-        # A sub-cent token: one ATR is several percent, so the cap would make
-        # the ATR window impossible; it must be dropped instead.
-        tiny = sg._effective_tp1_percent_cap(0.00000036, 0.00000002, thresholds)
-        self.assertEqual(tiny, float("inf"))
+        # BTC/ETH: one ATR is a fraction of a percent, so the 1.2% floor is
+        # what keeps the target tradeable.
+        nearest, furthest = sg._tp1_distance_window(100.0, 0.6, thresholds)
+        self.assertAlmostEqual(nearest, 1.2, places=9)
+        self.assertGreaterEqual(furthest, nearest)
+        # A sub-cent token whose ATR is several percent: the ATR window wins,
+        # because a fixed percent cap would sit inside one candle of noise.
+        nearest, furthest = sg._tp1_distance_window(100.0, 5.0, thresholds)
+        self.assertAlmostEqual(nearest, 4.5, places=9)
+        self.assertAlmostEqual(furthest, 4.5, places=9)  # window collapses, never inverted
 
     def test_chasing_is_rejected_before_any_repair(self):
         with self.assertRaisesRegex(sg.SignalQualityError, "entry momentum"):
@@ -104,17 +125,113 @@ class ShippedGateDefaultsTests(unittest.TestCase):
         # Exactly on the boundary is allowed.
         self.assertTrue(_normalize(change=15.0)["tp1"])
 
-    def test_far_target_and_tight_stop_both_fail_the_gates(self):
+    def test_scalp_and_tiny_stop_both_fail_the_gates(self):
         research = _research()
         thresholds = sg._trading_quality_settings()
-        far = sg._level_quality_failures(100.0, 104.0, 108.0, 98.6, research, thresholds)
-        self.assertTrue(any("ATR >" in failure for failure in far), far)
-        tight = sg._level_quality_failures(100.0, 100.6, 102.0, 99.6, research, thresholds)
+        far = sg._level_quality_failures(100.0, 107.0, 112.0, 96.5, research, thresholds)
+        self.assertTrue(any("setup can justify" in failure for failure in far), far)
+        scalp = sg._level_quality_failures(100.0, 100.4, 101.0, 99.1, research, thresholds)
+        self.assertTrue(any("standard target" in failure for failure in scalp), scalp)
+        tight = sg._level_quality_failures(100.0, 102.5, 105.0, 99.6, research, thresholds)
         self.assertTrue(any("stop distance" in failure for failure in tight), tight)
-        # The shipped shape passes cleanly.
+        # The shipped shape passes cleanly: 1.25 ATR target, 0.85 ATR stop.
         self.assertEqual(
-            sg._level_quality_failures(100.0, 101.0, 101.8, 98.57, research, thresholds), []
+            sg._level_quality_failures(100.0, 102.5, 105.0, 98.3, research, thresholds), []
         )
+
+
+class AdaptiveTargetTests(unittest.TestCase):
+    """TP1 must scale with the setup, not with a single fixed number."""
+
+    def _levels(self, research, *, change=6.0, price=100.0, atr=2.0):
+        return sg._derive_levels(
+            "LONG",
+            price,
+            {**research, "indicators_1h": {**research["indicators_1h"], "atr": atr}},
+            sg._trading_quality_settings(),
+            change=change,
+        )
+
+    def test_conviction_orders_weak_and_strong_setups(self):
+        weak = _research(adx={"adx": 15.0, "plus_di": 18.0, "minus_di": 24.0}, rsi=51.0)
+        strong = _research(adx={"adx": 34.0, "plus_di": 32.0, "minus_di": 10.0}, rsi=66.0)
+        weak_score = sg._setup_conviction("LONG", weak, 14.0)
+        strong_score = sg._setup_conviction("LONG", strong, 6.0)
+        self.assertGreater(strong_score, weak_score)
+        self.assertGreaterEqual(weak_score, 0.0)
+        self.assertLessEqual(strong_score, 1.0)
+
+    def test_stronger_setups_earn_a_farther_target_and_a_proportional_stop(self):
+        weak = _research(adx={"adx": 15.0, "plus_di": 18.0, "minus_di": 24.0}, rsi=51.0)
+        strong = _research(adx={"adx": 34.0, "plus_di": 32.0, "minus_di": 10.0}, rsi=66.0)
+        weak_tp1, _, weak_stop = self._levels(weak, change=14.0)
+        strong_tp1, _, strong_stop = self._levels(strong, change=6.0)
+        self.assertGreater(abs(strong_tp1 - 100.0), abs(weak_tp1 - 100.0))
+        # The stop follows the target so the advertised RR stays honest.
+        for tp1, stop in ((weak_tp1, weak_stop), (strong_tp1, strong_stop)):
+            risk = abs(100.0 - stop)
+            self.assertGreaterEqual(abs(tp1 - 100.0) / risk, 1.1 - 1e-9)
+            self.assertLessEqual(abs(tp1 - 100.0) / risk, 1.6 + 1e-9)
+            self.assertGreaterEqual(risk / 2.0, 0.75 - 1e-9)
+
+    def test_missing_research_inputs_keep_the_middle_of_the_window(self):
+        neutral = sg._setup_conviction("LONG", {}, None)
+        self.assertGreater(neutral, 0.3)
+        self.assertLess(neutral, 0.8)
+        tp1, tp2, sl = sg._derive_levels("LONG", 100.0, {"indicators_1h": {"atr": 2.0}})
+        self.assertTrue(sl < 100.0 < tp1 < tp2)
+
+    def test_derived_levels_always_pass_their_own_gates(self):
+        """Property check: the derivation must never produce a gate failure.
+
+        Rounding, the ATR floor on calm coins and the percent floor all pull
+        against each other; a single unlucky combination would silently turn
+        every candidate into "no signal".
+        """
+
+        import random
+
+        random.seed(20261221)
+        thresholds = sg._trading_quality_settings()
+        for _ in range(400):
+            price = 10 ** random.uniform(-8, 5.2)
+            atr = price * random.uniform(0.10, 6.0) / 100.0
+            direction = random.choice(["LONG", "SHORT"])
+            research = {
+                "indicators_1h": {"atr": atr, "close": price},
+                "timeframe_trends": {
+                    "4h": random.choice(["bullish", "bearish", "sideways"])
+                },
+            }
+            if random.random() < 0.5:
+                research["indicators_1h"]["adx"] = {
+                    "adx": random.uniform(10, 40),
+                    "plus_di": random.uniform(5, 35),
+                    "minus_di": random.uniform(5, 35),
+                }
+            change = random.uniform(0.0, 14.0)
+            tp1, tp2, sl = sg._derive_levels(
+                direction, price, research, thresholds, change=change
+            )
+            failures = [
+                failure
+                for failure in sg._level_quality_failures(
+                    price, tp1, tp2, sl, research, thresholds, change=change
+                )
+                if "too volatile" not in failure
+            ]
+            self.assertEqual(failures, [], (price, atr, direction, tp1, tp2, sl))
+
+    def test_calm_major_gets_a_target_worth_taking(self):
+        # BTC-like: 1H ATR is 0.6% of price, so the old model produced 0.4%
+        # targets. The floor must lift it to a standard 1.2% and keep RR > 1.
+        tp1, tp2, sl = sg._derive_levels(
+            "SHORT", 118_000.0, {"indicators_1h": {"atr": 708.0}},
+            sg._trading_quality_settings(), change=6.0,
+        )
+        self.assertGreaterEqual((118_000.0 - tp1) / 118_000.0 * 100.0, 1.2 - 1e-6)
+        self.assertGreaterEqual((118_000.0 - tp1) / (sl - 118_000.0), 1.1 - 1e-9)
+        self.assertGreater(tp1, tp2)
 
 
 class TrendStrengthTests(unittest.TestCase):
@@ -192,7 +309,7 @@ class AdxIndicatorTests(unittest.TestCase):
 
 
 class AnalysisToolTests(unittest.TestCase):
-    def _trade(self, *, status, tp1_hit=False, tp1_atr=0.4, stop_atr=0.8, change=8.0):
+    def _trade(self, *, status, tp1_hit=False, tp1_atr=1.3, stop_atr=1.0, change=8.0):
         atr = 2.0
         entry = 100.0
         risk = stop_atr * atr
@@ -231,7 +348,9 @@ class AnalysisToolTests(unittest.TestCase):
         report = analyze(trades, partial=1.0)
         self.assertEqual(report["analyzed"], 3)
         self.assertEqual(report["baseline"]["n"], 3)
-        shipped_key = next(key for key in report["gates"] if key.startswith("shipped gates"))
+        shipped_key = next(
+            key for key in report["gates"] if key.startswith("standard target (")
+        )
         self.assertIn("<=15%", shipped_key)
         shipped = report["gates"][shipped_key]
         self.assertEqual(shipped["n"], 2)
