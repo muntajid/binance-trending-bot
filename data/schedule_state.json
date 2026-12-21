@@ -3,7 +3,6 @@
   "day_utc": "2026-12-21",
   "rotation_started_utc": "2026-12-21T07:45:56.891129+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 6,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #3 (06:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T09:02:16.653341+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43835893193",
-      "rotation": 6,
-      "mode": "text",
-      "attempts": 4,
-      "degraded": true,
-      "coin": "NVDAB"
-    },
     {
       "slot": 7,
       "type": "rapid_alert",
@@ -3452,11 +3437,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "published_utc": "2026-12-21T12:01:22.450319+00:00",
+      "day_utc": "2026-12-21",
+      "run_id": "50795837642",
+      "rotation": 40,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ETH"
     }
   ],
   "rotations": 39,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-21T07:46:13.851824+00:00",
+  "updated_utc": "2026-12-21T12:01:22.450347+00:00",
   "previous_day": {
     "day_utc": "2026-12-20",
     "published": 6,
