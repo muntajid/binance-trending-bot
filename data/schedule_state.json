@@ -3,7 +3,6 @@
   "day_utc": "2026-12-22",
   "rotation_started_utc": "2026-12-22T08:20:53.165056+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 12,
-      "type": "meme_community",
-      "name": "Trader Psychology & Community Meme (12:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T15:00:55.838077+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43891767196",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null
-    },
     {
       "slot": 13,
       "type": "explained_setup",
@@ -3454,11 +3439,27 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "started_utc": "2026-12-22T12:35:47.058345+00:00",
+      "run_id": "51058860763",
+      "rotation": 41,
+      "published_utc": null,
+      "resolved_utc": "2026-12-22T12:35:52.369896+00:00",
+      "day_utc": "2026-12-22",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown, 2 already ran >15% | blocked: 0 active, 0 in cooldown, 2 already ran >15% (chase filter)"
     }
   ],
   "rotations": 40,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-22T08:21:10.670357+00:00",
+  "updated_utc": "2026-12-22T12:35:52.369918+00:00",
   "previous_day": {
     "day_utc": "2026-12-21",
     "published": 5,
