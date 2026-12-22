@@ -1,24 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-22",
-  "rotation_started_utc": "2026-12-21T07:45:56.891129+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-22T08:20:53.165056+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 11,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #6 (11:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T14:01:27.993612+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43881287445",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "PAXG"
-    },
     {
       "slot": 12,
       "type": "meme_community",
@@ -3448,11 +3440,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. KAT: KAT cannot form a standard-target setup: 1H ATR 6.67% of price > 4.00% (too volatile for a standard target) | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 0 in cooldown, 1 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-22T08:21:10.670332+00:00",
+      "day_utc": "2026-12-22",
+      "run_id": "51009393388",
+      "rotation": 41,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 39,
+  "rotations": 40,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-22T04:26:18.969560+00:00",
+  "updated_utc": "2026-12-22T08:21:10.670357+00:00",
   "previous_day": {
     "day_utc": "2026-12-21",
     "published": 5,
@@ -3467,8 +3473,8 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 39,
-    "started_utc": "2026-12-20T06:10:52.720445+00:00",
+    "rotation": 40,
+    "started_utc": "2026-12-21T07:45:56.891129+00:00",
     "extras": 0,
     "published": 5,
     "skipped": 1,

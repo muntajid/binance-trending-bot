@@ -1,17 +1,21 @@
 {
-  "slot": 5,
-  "type": "explained_setup",
-  "name": "Setup 4",
+  "slot": 0,
+  "type": "market_overview",
+  "name": "BTC outlook",
   "forced": false,
-  "started_utc": "2026-12-22T04:26:00.418254+00:00",
-  "run_id": "50971840457",
-  "rotation": 40,
-  "published_utc": null,
-  "resolved_utc": "2026-12-22T04:26:18.969531+00:00",
+  "published_utc": "2026-12-22T08:21:10.670332+00:00",
   "day_utc": "2026-12-22",
-  "mode": "skipped",
-  "attempts": 0,
+  "run_id": "51009393388",
+  "rotation": 41,
+  "mode": "image",
+  "attempts": 1,
   "degraded": false,
-  "note": "No candidate passed the signal quality gates. KAT: KAT cannot form a standard-target setup: 1H ATR 6.67% of price > 4.00% (too volatile for a standard target) | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 0 in cooldown, 1 already ran >15% (chase filter)",
-  "pending_after": []
+  "coin": null,
+  "pending_after": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
 }
