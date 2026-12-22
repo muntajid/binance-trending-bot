@@ -1,26 +1,10 @@
 {
   "version": 1,
-  "day_utc": "2026-12-21",
+  "day_utc": "2026-12-22",
   "rotation_started_utc": "2026-12-21T07:45:56.891129+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 10,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #5 (10:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T13:01:24.815416+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43871690305",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "GOOGLB"
-    },
     {
       "slot": 11,
       "type": "rapid_alert",
@@ -3448,18 +3432,34 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ANTB"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "started_utc": "2026-12-22T04:26:00.418254+00:00",
+      "run_id": "50971840457",
+      "rotation": 40,
+      "published_utc": null,
+      "resolved_utc": "2026-12-22T04:26:18.969531+00:00",
+      "day_utc": "2026-12-22",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. KAT: KAT cannot form a standard-target setup: 1H ATR 6.67% of price > 4.00% (too volatile for a standard target) | No postable trending coin found. >=5.0% (24h cooldown): all 2 candidates excluded, quality-rejected, already open or in cooldown, 1 already ran >15% | blocked: 0 active, 0 in cooldown, 1 already ran >15% (chase filter)"
     }
   ],
   "rotations": 39,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-21T23:56:25.263370+00:00",
+  "updated_utc": "2026-12-22T04:26:18.969560+00:00",
   "previous_day": {
-    "day_utc": "2026-12-20",
-    "published": 6,
-    "skipped": 0,
+    "day_utc": "2026-12-21",
+    "published": 5,
+    "skipped": 1,
     "by_type": {
-      "explained_setup": 4,
       "market_overview": 1,
+      "explained_setup": 3,
       "meme_community": 1
     },
     "unpublished": [
