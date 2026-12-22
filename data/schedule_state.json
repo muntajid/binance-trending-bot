@@ -3,26 +3,11 @@
   "day_utc": "2026-12-22",
   "rotation_started_utc": "2026-12-22T08:20:53.165056+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 14,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #7 (14:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T17:01:19.273572+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43913689377",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "HUMA"
-    },
     {
       "slot": 15,
       "type": "explained_setup",
@@ -3454,11 +3439,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ALGO"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-22T21:21:02.370362+00:00",
+      "day_utc": "2026-12-22",
+      "run_id": "51172805183",
+      "rotation": 41,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 40,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-22T17:06:33.165422+00:00",
+  "updated_utc": "2026-12-22T21:21:02.370386+00:00",
   "previous_day": {
     "day_utc": "2026-12-21",
     "published": 5,
