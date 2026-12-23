@@ -3,25 +3,10 @@
   "day_utc": "2026-12-23",
   "rotation_started_utc": "2026-12-22T08:20:53.165056+00:00",
   "pending": [
-    4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 15,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #7 (15:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T18:01:16.370558+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43924252811",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "ZRO"
-    },
     {
       "slot": 16,
       "type": "rapid_alert",
@@ -3453,11 +3438,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 4,
+      "type": "explained_setup",
+      "name": "Setup 3",
+      "forced": false,
+      "published_utc": "2026-12-23T01:32:06.257428+00:00",
+      "day_utc": "2026-12-23",
+      "run_id": "51218982673",
+      "rotation": 41,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "GTC"
     }
   ],
   "rotations": 40,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-23T00:59:48.579218+00:00",
+  "updated_utc": "2026-12-23T01:32:06.257454+00:00",
   "previous_day": {
     "day_utc": "2026-12-22",
     "published": 3,
