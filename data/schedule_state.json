@@ -1,24 +1,16 @@
 {
   "version": 1,
   "day_utc": "2026-12-23",
-  "rotation_started_utc": "2026-12-22T08:20:53.165056+00:00",
-  "pending": [],
+  "rotation_started_utc": "2026-12-23T10:10:59.334405+00:00",
+  "pending": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 17,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #8 (17:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-16T20:01:11.546892+00:00",
-      "day_utc": "2026-11-16",
-      "run_id": "43945218683",
-      "rotation": 6,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "XPL"
-    },
     {
       "slot": 18,
       "type": "rapid_alert",
@@ -3450,11 +3442,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "BTC"
+    },
+    {
+      "slot": 0,
+      "type": "market_overview",
+      "name": "BTC outlook",
+      "forced": false,
+      "published_utc": "2026-12-23T10:11:18.262944+00:00",
+      "day_utc": "2026-12-23",
+      "run_id": "51306057553",
+      "rotation": 42,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
-  "rotations": 40,
+  "rotations": 41,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-23T05:46:13.711640+00:00",
+  "updated_utc": "2026-12-23T10:11:18.262972+00:00",
   "previous_day": {
     "day_utc": "2026-12-22",
     "published": 3,
@@ -3470,8 +3476,8 @@
     ]
   },
   "previous_rotation": {
-    "rotation": 40,
-    "started_utc": "2026-12-21T07:45:56.891129+00:00",
+    "rotation": 41,
+    "started_utc": "2026-12-22T08:20:53.165056+00:00",
     "extras": 0,
     "published": 5,
     "skipped": 1,
