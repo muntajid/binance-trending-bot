@@ -2,25 +2,9 @@
   "version": 1,
   "day_utc": "2026-12-31",
   "rotation_started_utc": "2026-12-31T00:19:49.594438+00:00",
-  "pending": [
-    5
-  ],
+  "pending": [],
   "in_flight": null,
   "published": [
-    {
-      "slot": 4,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #2 (04:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-17T07:01:25.156061+00:00",
-      "day_utc": "2026-11-17",
-      "run_id": "44035365051",
-      "rotation": 7,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "SOL"
-    },
     {
       "slot": 5,
       "type": "rapid_alert",
@@ -3452,11 +3436,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "HYPE"
+    },
+    {
+      "slot": 5,
+      "type": "explained_setup",
+      "name": "Setup 4",
+      "forced": false,
+      "published_utc": "2026-12-31T21:11:18.342936+00:00",
+      "day_utc": "2026-12-31",
+      "run_id": "53038841000",
+      "rotation": 43,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "ZEC"
     }
   ],
   "rotations": 42,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-31T16:57:23.310378+00:00",
+  "updated_utc": "2026-12-31T21:11:18.342963+00:00",
   "previous_day": {
     "day_utc": "2026-12-24",
     "published": 2,
