@@ -3,26 +3,11 @@
   "day_utc": "2026-12-31",
   "rotation_started_utc": "2026-12-31T00:19:49.594438+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 2,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #1 (02:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-17T05:01:15.472902+00:00",
-      "day_utc": "2026-11-17",
-      "run_id": "44021006856",
-      "rotation": 7,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "INJ"
-    },
     {
       "slot": 3,
       "type": "rapid_alert",
@@ -3454,11 +3439,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "ETH"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2026-12-31T12:45:51.901836+00:00",
+      "day_utc": "2026-12-31",
+      "run_id": "52967040441",
+      "rotation": 43,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 42,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-31T08:21:18.658395+00:00",
+  "updated_utc": "2026-12-31T12:45:51.901854+00:00",
   "previous_day": {
     "day_utc": "2026-12-24",
     "published": 2,
