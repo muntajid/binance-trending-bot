@@ -3,7 +3,6 @@
   "day_utc": "2026-12-31",
   "rotation_started_utc": "2026-12-31T00:19:49.594438+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 0,
-      "type": "market_overview",
-      "name": "Macro & Bitcoin Outlook (00:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-17T03:01:30.911684+00:00",
-      "day_utc": "2026-11-17",
-      "run_id": "44007038950",
-      "rotation": 7,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": null
-    },
     {
       "slot": 1,
       "type": "rapid_alert",
@@ -3456,11 +3441,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": null
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "published_utc": "2026-12-31T04:21:31.358824+00:00",
+      "day_utc": "2026-12-31",
+      "run_id": "52900484649",
+      "rotation": 43,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "BTC"
     }
   ],
   "rotations": 42,
   "reset_reason": "completed rotation",
-  "updated_utc": "2026-12-31T00:20:09.264388+00:00",
+  "updated_utc": "2026-12-31T04:21:31.358858+00:00",
   "previous_day": {
     "day_utc": "2026-12-24",
     "published": 2,
