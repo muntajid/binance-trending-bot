@@ -3,7 +3,6 @@
   "day_utc": "2027-01-01",
   "rotation_started_utc": "2027-01-01T01:11:06.594674+00:00",
   "pending": [
-    1,
     2,
     3,
     4,
@@ -11,20 +10,6 @@
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 6,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #3 (06:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-17T09:01:19.434188+00:00",
-      "day_utc": "2026-11-17",
-      "run_id": "44051576764",
-      "rotation": 7,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "NEAR"
-    },
     {
       "slot": 7,
       "type": "rapid_alert",
@@ -3458,11 +3443,27 @@
       "attempts": 0,
       "degraded": false,
       "note": "Editorial quality checks failed after 3 drafts: Hook quotes '4.42' which is absent from the verified payload"
+    },
+    {
+      "slot": 1,
+      "type": "explained_setup",
+      "name": "Setup 1",
+      "forced": false,
+      "started_utc": "2027-01-01T05:31:01.247704+00:00",
+      "run_id": "53094776081",
+      "rotation": 44,
+      "published_utc": null,
+      "resolved_utc": "2027-01-01T05:31:39.033826+00:00",
+      "day_utc": "2027-01-01",
+      "mode": "skipped",
+      "attempts": 0,
+      "degraded": false,
+      "note": "No candidate passed the signal quality gates. BTC: No rule-based direction consensus for BTC: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': 0} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=37.18351777330651 vwap=49198.172883033134 price=49158.22 min_votes=2 | MINA: No rule-based direction consensus for MINA: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=44.12811387900358 vwap=0.04489485152388855 price=0.0408 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 6 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 0 active, 1 in cooldown, 3 already ran >15% (chase filter)"
     }
   ],
   "rotations": 43,
   "reset_reason": "completed rotation",
-  "updated_utc": "2027-01-01T01:11:40.142573+00:00",
+  "updated_utc": "2027-01-01T05:31:39.033849+00:00",
   "previous_day": {
     "day_utc": "2026-12-31",
     "published": 6,
