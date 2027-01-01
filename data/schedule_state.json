@@ -3,27 +3,12 @@
   "day_utc": "2027-01-01",
   "rotation_started_utc": "2027-01-01T01:11:06.594674+00:00",
   "pending": [
-    2,
     3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 7,
-      "type": "rapid_alert",
-      "name": "Rapid Signal Alert #4 (07:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-17T10:01:17.113532+00:00",
-      "day_utc": "2026-11-17",
-      "run_id": "44060755210",
-      "rotation": 7,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "XRP"
-    },
     {
       "slot": 8,
       "type": "explained_setup",
@@ -3459,11 +3444,25 @@
       "attempts": 0,
       "degraded": false,
       "note": "No candidate passed the signal quality gates. BTC: No rule-based direction consensus for BTC: {'1h_trend': 0, '4h_trend': 1, 'rsi': -1, 'vwap_side': 0} | inputs: 1h_trend='sideways' 4h_trend='uptrend' rsi=37.18351777330651 vwap=49198.172883033134 price=49158.22 min_votes=2 | MINA: No rule-based direction consensus for MINA: {'1h_trend': -1, '4h_trend': 1, 'rsi': -1, 'vwap_side': -1} | inputs: 1h_trend='downtrend' 4h_trend='uptrend' rsi=44.12811387900358 vwap=0.04489485152388855 price=0.0408 min_votes=2 | No postable trending coin found. >=5.0% (24h cooldown): all 6 candidates excluded, quality-rejected, already open or in cooldown, 3 already ran >15% | blocked: 0 active, 1 in cooldown, 3 already ran >15% (chase filter)"
+    },
+    {
+      "slot": 2,
+      "type": "explained_setup",
+      "name": "Setup 2",
+      "forced": false,
+      "published_utc": "2027-01-01T09:51:34.694644+00:00",
+      "day_utc": "2027-01-01",
+      "run_id": "53121677651",
+      "rotation": 44,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": "AMP"
     }
   ],
   "rotations": 43,
   "reset_reason": "completed rotation",
-  "updated_utc": "2027-01-01T05:31:39.033849+00:00",
+  "updated_utc": "2027-01-01T09:51:34.694666+00:00",
   "previous_day": {
     "day_utc": "2026-12-31",
     "published": 6,
