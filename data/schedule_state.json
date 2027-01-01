@@ -3,26 +3,11 @@
   "day_utc": "2027-01-01",
   "rotation_started_utc": "2027-01-01T01:11:06.594674+00:00",
   "pending": [
-    3,
     4,
     5
   ],
   "in_flight": null,
   "published": [
-    {
-      "slot": 8,
-      "type": "explained_setup",
-      "name": "Explained Master Setup #4 (08:00 UTC)",
-      "forced": false,
-      "published_utc": "2026-11-17T11:01:15.687197+00:00",
-      "day_utc": "2026-11-17",
-      "run_id": "44070004433",
-      "rotation": 7,
-      "mode": "image",
-      "attempts": 1,
-      "degraded": false,
-      "coin": "TRX"
-    },
     {
       "slot": 9,
       "type": "rapid_alert",
@@ -3458,11 +3443,25 @@
       "attempts": 1,
       "degraded": false,
       "coin": "AMP"
+    },
+    {
+      "slot": 3,
+      "type": "meme_community",
+      "name": "Community",
+      "forced": false,
+      "published_utc": "2027-01-01T14:06:03.664181+00:00",
+      "day_utc": "2027-01-01",
+      "run_id": "53149202802",
+      "rotation": 44,
+      "mode": "image",
+      "attempts": 1,
+      "degraded": false,
+      "coin": null
     }
   ],
   "rotations": 43,
   "reset_reason": "completed rotation",
-  "updated_utc": "2027-01-01T09:51:34.694666+00:00",
+  "updated_utc": "2027-01-01T14:06:03.664208+00:00",
   "previous_day": {
     "day_utc": "2026-12-31",
     "published": 6,
